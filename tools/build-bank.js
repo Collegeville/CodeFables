@@ -1,0 +1,231 @@
+#!/usr/bin/env node
+// Builds the CodeFables puzzle bank: node tools/build-bank.js
+//
+// 1. Makes puzzles from tools/templates.js with seeded random values.
+// 2. Runs every snippet, mutant, fix and candidate in Python (tools/runner.py).
+// 3. Keeps a puzzle only if it checks out: a trace puzzle has four distinct printed outputs, a
+//    bug really changes what is printed and its fix runs cleanly, and in a pick puzzle exactly
+//    the marked candidate behaves like the reference. Failed draws are retried with new values.
+// 4. Scores difficulty from the code's structure, lays out four weeks (themes, a Monday-to-
+//    Saturday climb, a Sunday capstone) and 60 unlimited puzzles, and numbers everything.
+//
+// The bank is reproducible: the same seed gives the same file. Writes puzzles/bank.js.
+
+'use strict';
+const { execFileSync } = require('node:child_process');
+const { writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const Fables = require('../fables-core/fables.js');
+const { TEMPLATES } = require('./templates.js');
+
+const SEED = 'codefables-v1';
+const FIRST_MONDAY = '2026-11-30';
+const ROOT = join(__dirname, '..');
+
+// ---------- seeded random numbers
+function rng(seedText) {
+  let h = 1779033703 ^ seedText.length;
+  for (let i = 0; i < seedText.length; i++) {
+    h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));
+  const shuffle = (arr) => {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = int(0, i);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+  return { next, int, shuffle, pick: (arr) => arr[int(0, arr.length - 1)] };
+}
+
+// ---------- running Python
+function runAll(jobs) {
+  const out = execFileSync('python3', ['-I', join(__dirname, 'runner.py')], { input: JSON.stringify(jobs), maxBuffer: 1 << 26 });
+  return JSON.parse(out);
+}
+const shown = (res) => [res.out, res.error && `Error: ${res.error}`].filter(Boolean).join('\n') || '(nothing)';
+
+// ---------- the plan: what each week and the unlimited track draw on
+const WEEKS = [
+  { theme: ['variables', 'conditionals'], judge: 'judge-vowels', capstone: 'cap-count-passing' },
+  { theme: ['loops', 'lists'], judge: 'judge-max', capstone: 'cap-running-total' },
+  { theme: ['functions', 'lists'], judge: 'judge-palindrome', capstone: 'cap-word-lengths' },
+  { theme: ['functions', 'conditionals', 'loops'], judge: 'judge-fizzbuzz', capstone: 'cap-first-negative' },
+];
+const UNLIMITED = { variables: 11, conditionals: 11, loops: 12, functions: 11, lists: 12 };
+const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-median'];
+
+const byKey = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
+const ofConcept = (c) => TEMPLATES.filter((t) => t.concept === c);
+
+// Draw one spec from a template. Each draw gets its own random stream, so a retry changes only
+// that puzzle and the rest of the bank stays the same.
+function draw(template, label, attempt) {
+  const r = rng(`${SEED}:${label}:${attempt}`);
+  return { template, label, attempt, r, spec: template.make(r) };
+}
+
+function jobsFor(d) {
+  const { spec, label } = d;
+  const t = d.template.type;
+  if (t === 'trace') return [{ key: `${label}:code`, code: spec.code }, ...spec.mutants.map((m, i) => ({ key: `${label}:m${i}`, code: m }))];
+  if (t === 'bug') {
+    const fixed = spec.fixedLines ?? spec.lines.map((l, i) => (i === spec.bugLine ? spec.fix : l));
+    d.fixed = fixed;
+    return [{ key: `${label}:buggy`, code: spec.lines.join('\n') }, { key: `${label}:fixed`, code: fixed.join('\n') }];
+  }
+  const tests = spec.tests.join('\n');
+  return [{ key: `${label}:ref`, code: `${spec.ref}\n${tests}` }, ...spec.candidates.map((c, i) => ({ key: `${label}:c${i}`, code: `${c}\n${tests}` }))];
+}
+
+// Turn a spec plus its run results into a bank puzzle, or return the reason it fails.
+function assemble(d, res) {
+  const { spec, label, r } = d;
+  const t = d.template;
+  const base = { template: t.key, type: t.type, concept: t.concept, title: spec.title, moral: spec.moral, level: t.level };
+  if (t.type === 'trace') {
+    const answer = shown(res[`${label}:code`]);
+    const wrong = [...new Set(spec.mutants.map((_, i) => shown(res[`${label}:m${i}`])))].filter((o) => o !== answer);
+    if (wrong.length < 3) return { fail: `only ${wrong.length} distinct wrong outputs` };
+    const options = r.shuffle([answer, ...wrong.slice(0, 3)]);
+    return { ...base, code: spec.code, choices: options, answer: options.indexOf(answer), explanation: spec.explain(answer), measure: res[`${label}:code`] };
+  }
+  if (t.type === 'bug') {
+    const buggy = res[`${label}:buggy`];
+    const fixed = res[`${label}:fixed`];
+    if (fixed.error) return { fail: `the fixed version raises ${fixed.error}` };
+    if (shown(buggy) === shown(fixed)) return { fail: 'the bug does not change the output' };
+    return {
+      ...base, lines: spec.lines, answer: spec.bugLine, fix: spec.fix.trim(), fixNote: spec.fixNote,
+      explanation: spec.explain({ buggy: shown(buggy), fixed: shown(fixed) }),
+      distance: Math.abs((spec.symptomLine ?? spec.lines.length - 1) - spec.bugLine), measure: buggy,
+    };
+  }
+  const ref = shown(res[`${label}:ref`]);
+  const passes = spec.candidates.map((_, i) => shown(res[`${label}:c${i}`]) === ref);
+  if (!passes[spec.correct] || passes.filter(Boolean).length !== 1) {
+    throw new Error(`${t.key}: candidates passing the tests: ${passes.map((p, i) => (p ? i : null)).filter((x) => x != null)}; expected only ${spec.correct}`);
+  }
+  const order = r.shuffle(spec.candidates.map((_, i) => i));
+  const letters = ['A', 'B', 'C', 'D'];
+  const answer = order.indexOf(spec.correct);
+  const notes = order.map((i, pos) => (spec.whyWrong[i] ? `${letters[pos]}: ${spec.whyWrong[i]}` : null)).filter(Boolean);
+  return {
+    ...base, choices: order.map((i) => spec.candidates[i]), answer,
+    explanation: `${letters[answer]} is correct. ${notes.join(' ')}`,
+    measure: res[`${label}:c${spec.correct}`],
+  };
+}
+
+// Draw, run and check every slot, retrying failed draws until all pass.
+function realize(slots) {
+  const done = new Map();
+  const seen = new Set();
+  let pending = slots.map((s) => ({ ...s, attempt: 0 }));
+  for (let round = 0; pending.length && round < 40; round++) {
+    const draws = pending.map((s) => draw(byKey[s.template], s.label, s.attempt));
+    const results = runAll(draws.flatMap(jobsFor));
+    const retry = [];
+    for (const [i, d] of draws.entries()) {
+      const p = assemble(d, results);
+      const fingerprint = p.fail ? null : JSON.stringify([p.code, p.lines, p.choices]);
+      if (p.fail || seen.has(fingerprint)) retry.push({ ...pending[i], attempt: pending[i].attempt + 1 });
+      else {
+        seen.add(fingerprint);
+        done.set(d.label, { ...p, ...pending[i].extra });
+      }
+    }
+    pending = retry;
+  }
+  if (pending.length) throw new Error(`Could not make: ${pending.map((s) => s.template).join(', ')}`);
+  return slots.map((s) => done.get(s.label));
+}
+
+// ---------- difficulty: structure of the code the player reads
+const TYPE_BASE = { trace: 0, bug: 0.5, pick: 1 };
+const WEIGHTS = { lines: 0.25, concepts: 0.6, nesting: 0.5, distance: 0.15, type: 1, level: 1 };
+
+function score(p, capstone) {
+  const m = p.measure;
+  const declared = capstone ? (byKey[p.template].concepts?.length ?? 1) : 1;
+  const inputs = {
+    lines: m.lines,
+    concepts: Math.max(declared, m.constructs.length),
+    nesting: m.nesting,
+    distance: p.distance ?? 0,
+    type: TYPE_BASE[p.type],
+    level: p.level,
+  };
+  // Sunday capstones also count the distinct concepts combined, on top of the structure.
+  const difficulty = Fables.difficultyScore(inputs, WEIGHTS) + (capstone ? declared : 0);
+  return { difficultyInputs: inputs, difficulty: Math.round(difficulty * 100) / 100 };
+}
+
+function clean(p, capstone) {
+  const { measure, ...rest } = p;
+  return { ...rest, ...score(p, capstone) };
+}
+
+// ---------- the bank
+function build() {
+  const plan = rng(`${SEED}:plan`);
+  const daily = [];
+  const used = new Set(); // no template repeats within the daily track
+  WEEKS.forEach((week, w) => {
+    // Five themed puzzles spread over the week's concepts and levels, plus one judge-the-AI.
+    const pool = plan.shuffle(week.theme.flatMap(ofConcept));
+    const picked = [];
+    for (const level of [1, 1, 2, 2, 3]) {
+      const fresh = (x) => !picked.includes(x) && !used.has(x.key);
+      const t = pool.find((x) => fresh(x) && x.level === level) ?? pool.find(fresh);
+      if (!t) throw new Error(`Week ${w + 1} ran out of unused ${week.theme.join('/')} templates`);
+      picked.push(t);
+      used.add(t.key);
+    }
+    const slots = [...picked.map((t) => t.key), week.judge].map((key, i) => ({ template: key, label: `w${w}-${i}` }));
+    const regular = realize(slots).map((p) => clean(p, false));
+    const [capstone] = realize([{ template: week.capstone, label: `w${w}-cap` }]).map((p) => ({ ...clean(p, true), capstone: true }));
+    daily.push(...Fables.planWeek([...regular, capstone], Fables.addDays(FIRST_MONDAY, 7 * w)));
+  });
+
+  const unlimitedSlots = [];
+  for (const [concept, count] of Object.entries(UNLIMITED)) {
+    const templates = ofConcept(concept);
+    for (let k = 0; k < count; k++) unlimitedSlots.push({ template: templates[k % templates.length].key, label: `u-${concept}-${k}` });
+  }
+  UNLIMITED_EXTRA.forEach((key) => unlimitedSlots.push({ template: key, label: `u-${key}` }));
+  const unlimited = realize(unlimitedSlots).map((p) => {
+    const c = clean(p, false);
+    return { ...c, concept: c.concept === 'capstone' ? 'mixed' : c.concept };
+  });
+  // Unlimited order: by concept, then easiest first, so "next" climbs gently.
+  const conceptOrder = ['variables', 'conditionals', 'loops', 'functions', 'lists', 'judge', 'mixed'];
+  unlimited.sort((a, b) => conceptOrder.indexOf(a.concept) - conceptOrder.indexOf(b.concept) || a.level - b.level || a.difficulty - b.difficulty);
+
+  const number = (list, prefix) => Fables.assignSerials(list).map((p) => ({ id: `${prefix}-${String(p.serial).padStart(4, '0')}`, ...p }));
+  const bank = {
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v1', firstDay: FIRST_MONDAY,
+    daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
+  };
+  Fables.assertBank(bank);
+  return bank;
+}
+
+module.exports = { build, runAll, shown };
+
+if (require.main === module) {
+  const bank = build();
+  writeFileSync(join(ROOT, 'puzzles', 'bank.js'), `// Generated by tools/build-bank.js. Do not edit by hand.\nwindow.CODEFABLES_BANK = ${JSON.stringify(bank, null, 1)};\n`);
+  const types = (list) => list.reduce((m, p) => ({ ...m, [p.type]: (m[p.type] ?? 0) + 1 }), {});
+  console.log(`Wrote ${bank.daily.length} daily ${JSON.stringify(types(bank.daily))} and ${bank.unlimited.length} unlimited ${JSON.stringify(types(bank.unlimited))} puzzles.`);
+}

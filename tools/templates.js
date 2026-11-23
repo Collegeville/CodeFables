@@ -1,0 +1,674 @@
+// CodeFables puzzle templates. Each template makes one puzzle from a few chosen values.
+//
+// Three puzzle types:
+//   trace: predict what the code prints. `mutants` are versions with a common misconception;
+//          what they print becomes the wrong choices, so distractors are mistakes people make.
+//   bug:   tap the line with the planted bug. `fix` is the corrected line; the builder runs both
+//          versions and keeps the puzzle only if the bug really changes what is printed.
+//   pick:  three implementations of one small task; tap the correct one. The builder runs each
+//          against `tests` and keeps the puzzle only if exactly the marked one matches `ref`.
+//
+// Nothing here states an answer: every printed value comes from running the code
+// (tools/runner.py). `explain` receives the real outputs.
+//
+// level: 1 = one idea, small values; 2 = a second idea or a subtler trap; 3 = a trap that hides.
+
+'use strict';
+
+const NAMES = ['score', 'count', 'total', 'points', 'level', 'stock', 'steps', 'coins'];
+const ITEMS = ['apples', 'books', 'tickets', 'chairs', 'shirts', 'pens'];
+const PEOPLE = ['Ana', 'Ben', 'Chen', 'Dara', 'Eli', 'Fay', 'Gus', 'Hana'];
+
+const lines = (...ls) => ls.join('\n');
+const show = (s) => (s === '' ? '(nothing)' : s);
+
+const T = [];
+const add = (t) => T.push(t);
+
+// ---------------------------------------------------------------- variables and assignment
+
+add({
+  key: 'var-swap', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(11, 19)];
+    return {
+      title: 'What does this print?',
+      code: lines(`a = ${a}`, `b = ${b}`, 'a = b', 'b = a', 'print(a, b)'),
+      mutants: [lines(`a, b = ${b}, ${a}`, 'print(a, b)'), lines(`print(${a}, ${b})`), lines(`print(${a}, ${a})`)],
+      explain: (out) => `After a = b, both names hold ${b}, so b = a changes nothing. It prints ${out}. A real swap needs a, b = b, a.`,
+      moral: 'Once a value is overwritten, it is gone.',
+    };
+  },
+});
+
+add({
+  key: 'var-no-update', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const [p, q, p2] = [r.int(2, 6), r.int(3, 5), r.int(7, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines(`price = ${p}`, `quantity = ${q}`, 'total = price * quantity', `price = ${p2}`, 'print(total)'),
+      mutants: [`print(${p2} * ${q})`, `print(${p} + ${q})`, `print(${p2} * ${q} - ${p})`],
+      explain: (out) => `total was worked out when price was ${p}. Changing price afterwards does not recompute it, so it prints ${out}.`,
+      moral: 'A variable remembers a value, not a formula.',
+    };
+  },
+});
+
+add({
+  key: 'var-augmented', concept: 'variables', type: 'trace', level: 2,
+  make(r) {
+    const [a, b, c] = [r.int(2, 5), r.int(2, 4), r.int(2, 3)];
+    return {
+      title: 'What does this print?',
+      code: lines(`x = ${a}`, `x += ${b}`, `x *= ${c}`, 'x -= 1', 'print(x)'),
+      mutants: [`print(${a} + ${b} * ${c} - 1)`, `print((${a} + ${b}) * (${c} - 1))`, `print(${a} * ${c} + ${b} - 1)`],
+      explain: (out) => `Each line updates x in turn: ${a} + ${b} = ${a + b}, times ${c} is ${(a + b) * c}, minus 1 is ${out}.`,
+      moral: 'Trace one line at a time; do not jump to the end.',
+    };
+  },
+});
+
+add({
+  key: 'var-string-plus', concept: 'variables', type: 'trace', level: 2,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines(`a = "${a}"`, `b = "${b}"`, 'c = a + b', 'print(c * 2)'),
+      mutants: [`print(${(a + b) * 2})`, `print(${a + b})`, `print("${a}${b}")`],
+      explain: (out) => `"${a}" and "${b}" are text, so + joins them into "${a}${b}", and * 2 repeats it: ${out}.`,
+      moral: 'Quotes make text, even when the text looks like a number.',
+    };
+  },
+});
+
+add({
+  key: 'var-average-precedence', concept: 'variables', type: 'bug', level: 2,
+  make(r) {
+    const [a, b, c] = [r.int(60, 99), r.int(60, 99), r.int(60, 99)];
+    return {
+      title: 'This should print the average of three scores. Tap the line with the bug.',
+      lines: [`a = ${a}`, `b = ${b}`, `c = ${c}`, 'average = a + b + c / 3', 'print(average)'],
+      bugLine: 3, fix: 'average = (a + b + c) / 3', symptomLine: 4,
+      explain: ({ buggy, fixed }) => `Division happens before addition, so only c is divided by 3 and it prints ${buggy}. With parentheses, (a + b + c) / 3 gives ${fixed}.`,
+      moral: 'When in doubt, add parentheses and say what you mean.',
+    };
+  },
+});
+
+add({
+  key: 'var-int-division', concept: 'variables', type: 'trace', level: 3,
+  make(r) {
+    const [total, people] = [r.int(10, 30) * 2 + 1, r.pick([2, 4])];
+    return {
+      title: 'What does this print?',
+      code: lines(`pizza_slices = ${total}`, `people = ${people}`, 'each = pizza_slices // people', 'left = pizza_slices % people', 'print(each, left)'),
+      mutants: [`print(${total / people}, 0)`, `print(${Math.floor(total / people)}, 0)`, `print(${Math.ceil(total / people)}, ${total % people})`],
+      explain: (out) => `// divides and drops the fraction, and % gives the remainder, so it prints ${out}.`,
+      moral: 'Know which division you asked for.',
+    };
+  },
+});
+
+// ---------------------------------------------------------------- conditionals
+
+add({
+  key: 'cond-boundary', concept: 'conditionals', type: 'bug', level: 1,
+  make(r) {
+    const cut = r.pick([90, 80, 70]);
+    const grade = { 90: 'A', 80: 'B', 70: 'C' }[cut];
+    const lower = { A: 'B', B: 'C', C: 'D' }[grade];
+    return {
+      title: `A score of ${cut} or more earns ${grade}. Tap the line with the bug.`,
+      lines: ['def grade(score):', `    if score > ${cut}:`, `        return "${grade}"`, `    return "${lower}"`, '', `print(grade(${cut}))`],
+      bugLine: 1, fix: `    if score >= ${cut}:`, symptomLine: 5,
+      explain: ({ buggy, fixed }) => `A score of exactly ${cut} is not greater than ${cut}, so it gets ${buggy}. Using >= gives ${fixed}.`,
+      moral: 'Test the boundary; that is where the bugs live.',
+    };
+  },
+});
+
+add({
+  key: 'cond-elif-order', concept: 'conditionals', type: 'trace', level: 1,
+  make(r) {
+    const t = r.int(12, 40);
+    return {
+      title: 'What does this print?',
+      code: lines(`temp = ${t}`, 'if temp > 10:', '    print("mild")', 'elif temp > 25:', '    print("hot")', 'else:', '    print("cold")'),
+      mutants: ['print("hot")', 'print("mild")\nprint("hot")', 'print("cold")'],
+      explain: (out) => `The first true condition wins. ${t} > 10 is true, so it prints ${out} and never checks the rest${t > 25 ? ', even though the temperature is also over 25' : ''}.`,
+      moral: 'In an if-elif chain, order is the logic.',
+    };
+  },
+});
+
+add({
+  key: 'cond-and-or', concept: 'conditionals', type: 'bug', level: 2,
+  make(r) {
+    const age = r.pick([8, 25, 40, 70]);
+    return {
+      title: 'This should say whether someone is a teenager (13 to 19). Tap the line with the bug.',
+      lines: ['def is_teen(age):', '    if age >= 13 or age <= 19:', '        return True', '    return False', '', `print(is_teen(${age}))`],
+      bugLine: 1, fix: '    if age >= 13 and age <= 19:', symptomLine: 5,
+      explain: ({ buggy }) => `With or, any age passes one of the two tests, so is_teen(${age}) prints ${buggy}. Both tests must hold, so it needs and.`,
+      moral: 'Read "or" out loud and ask who it lets in.',
+    };
+  },
+});
+
+add({
+  key: 'cond-nested', concept: 'conditionals', type: 'trace', level: 2,
+  make(r) {
+    const [x, y] = [r.int(-5, 5) || 3, r.int(-5, 5) || -2];
+    return {
+      title: 'What does this print?',
+      code: lines(`x = ${x}`, `y = ${y}`, 'if x > 0:', '    if y > 0:', '        print("both")', '    else:', '        print("only x")', 'else:', '    print("x not positive")'),
+      mutants: ['print("both")', 'print("only x")', 'print("x not positive")', 'print("only y")'],
+      explain: (out) => `x is ${x}, so x > 0 is ${x > 0 ? 'true' : 'false'}${x > 0 ? `; then y is ${y}, so y > 0 is ${y > 0 ? 'true' : 'false'}` : ' and the inner test is never reached'}. It prints ${out}.`,
+      moral: 'Indentation is the map; follow it.',
+    };
+  },
+});
+
+add({
+  key: 'cond-equals-text', concept: 'conditionals', type: 'bug', level: 2,
+  make(r) {
+    const reply = r.pick(['Yes', 'YES', 'yes ']);
+    return {
+      title: 'This should treat "yes", "Yes" and "YES" (and stray spaces) the same. Tap the line with the bug.',
+      lines: [`reply = "${reply}"`, 'if reply == "yes":', '    print("Saved")', 'else:', '    print("Cancelled")'],
+      bugLine: 1, fix: 'if reply.strip().lower() == "yes":', symptomLine: 4,
+      explain: ({ buggy, fixed }) => `"${reply}" is not exactly "yes", so it prints ${buggy}. Cleaning it with .strip().lower() first gives ${fixed}.`,
+      moral: 'People do not type the way you expect.',
+    };
+  },
+});
+
+add({
+  key: 'cond-missing-else', concept: 'conditionals', type: 'trace', level: 3,
+  make(r) {
+    const n = r.pick([0, -3, 7]);
+    return {
+      title: 'What does this print?',
+      code: lines('def sign(n):', '    if n > 0:', '        return "positive"', '    if n < 0:', '        return "negative"', '', `print(sign(${n}))`),
+      mutants: ['print("zero")', 'print("positive")', 'print("negative")', 'print("")'],
+      explain: (out) => n === 0
+        ? 'Neither if is true for 0, and the function reaches its end without a return, so it gives back None.'
+        : `${n} matches one of the two tests, so it prints ${out}. (Try 0: it would print None, because no case covers it.)`,
+      moral: 'Every path through a function should say what it returns.',
+    };
+  },
+});
+
+// ---------------------------------------------------------------- loops
+
+add({
+  key: 'loop-off-by-one-sum', concept: 'loops', type: 'bug', level: 1,
+  make(r) {
+    const n = r.pick([5, 10, 20]);
+    return {
+      title: `This should add up 1 through ${n}. Tap the line with the bug.`,
+      lines: ['total = 0', `for i in range(1, ${n}):`, '    total += i', 'print(total)'],
+      bugLine: 1, fix: `for i in range(1, ${n + 1}):`, symptomLine: 3,
+      explain: ({ buggy, fixed }) => `range(1, ${n}) stops before ${n}, so ${n} is never added and it prints ${buggy}. range(1, ${n + 1}) gives ${fixed}.`,
+      moral: 'Check the first and last trip through every loop.',
+    };
+  },
+});
+
+add({
+  key: 'loop-count-runs', concept: 'loops', type: 'trace', level: 1,
+  make(r) {
+    const [a, b, s] = [r.int(0, 3), r.int(10, 16), r.pick([2, 3])];
+    return {
+      title: 'How many times does the loop body run? What does this print?',
+      code: lines('count = 0', `for i in range(${a}, ${b}, ${s}):`, '    count += 1', 'print(count)'),
+      mutants: [`print(${Math.floor((b - a) / s) + 1})`, `print(${b - a})`, `print(${Math.ceil((b - a) / s) - 1})`, `print(${Math.ceil((b - a) / s) + 1})`],
+      explain: (out) => `i takes the values ${Array.from({ length: Math.ceil((b - a) / s) }, (_, k) => a + k * s).join(', ')}, stopping before ${b}: ${out} times.`,
+      moral: 'Write out the first few values; do not guess the count.',
+    };
+  },
+});
+
+add({
+  key: 'loop-while-halving', concept: 'loops', type: 'trace', level: 2,
+  make(r) {
+    const n = r.pick([20, 50, 100, 37]);
+    return {
+      title: 'What does this print?',
+      code: lines(`n = ${n}`, 'steps = 0', 'while n > 1:', '    n = n // 2', '    steps += 1', 'print(steps, n)'),
+      mutants: [`print(${Math.floor(Math.log2(n)) + 1}, 0)`, `print(${Math.floor(Math.log2(n)) - 1}, 2)`, `print(${n / 2}, 1)`],
+      explain: (out) => {
+        const path = [n];
+        while (path[path.length - 1] > 1) path.push(Math.floor(path[path.length - 1] / 2));
+        return `n goes ${path.join(' → ')}: ${path.length - 1} halvings, and the loop stops when n reaches 1. It prints ${out}.`;
+      },
+      moral: 'A while loop stops the moment its test turns false, not a step later.',
+    };
+  },
+});
+
+add({
+  key: 'loop-reset-inside', concept: 'loops', type: 'bug', level: 2,
+  make(r) {
+    const nums = [r.int(2, 9), r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'This should add up the list. Tap the line with the bug.',
+      lines: [`numbers = [${nums.join(', ')}]`, 'for n in numbers:', '    total = 0', '    total += n', 'print(total)'],
+      bugLine: 2, fix: 'total = 0', symptomLine: 4,
+      fixNote: 'Set total = 0 once, before the loop.',
+      fixedLines: [`numbers = [${nums.join(', ')}]`, 'total = 0', 'for n in numbers:', '    total += n', 'print(total)'],
+      explain: ({ buggy, fixed }) => `total is set back to 0 on every trip, so only the last number survives: ${buggy}. Starting total before the loop gives ${fixed}.`,
+      moral: 'Ask what each line does on the second trip, not just the first.',
+    };
+  },
+});
+
+add({
+  key: 'loop-nested-count', concept: 'loops', type: 'trace', level: 3,
+  make(r) {
+    const [a, b] = [r.int(2, 4), r.int(2, 4)];
+    return {
+      title: 'What does this print?',
+      code: lines('count = 0', `for i in range(${a}):`, `    for j in range(i, ${b}):`, '        count += 1', 'print(count)'),
+      mutants: [`print(${a * b})`, `print(${a + b})`, `print(${a * b - 1})`],
+      explain: (out) => `The inner loop starts at i, so it runs fewer times as i grows. Adding the trips up gives ${out}.`,
+      moral: 'When one loop depends on another, count each row separately.',
+    };
+  },
+});
+
+add({
+  key: 'loop-early-break', concept: 'loops', type: 'trace', level: 2,
+  make(r) {
+    const nums = [r.int(1, 4), r.int(5, 8), r.int(10, 14), r.int(1, 4), r.int(20, 25)];
+    return {
+      title: 'What does this print?',
+      code: lines(`numbers = [${nums.join(', ')}]`, 'found = 0', 'for n in numbers:', '    if n > 9:', '        found = n', '        break', 'print(found)'),
+      mutants: [`print(${nums[4]})`, `print(${nums.filter((n) => n > 9).length})`, 'print(0)'],
+      explain: (out) => `break leaves the loop at the first number over 9, so later ones are never seen: ${out}.`,
+      moral: 'break means first, not best.',
+    };
+  },
+});
+
+// ---------------------------------------------------------------- functions
+
+add({
+  key: 'fn-print-not-return', concept: 'functions', type: 'trace', level: 1,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines('def add(a, b):', '    print(a + b)', '', `total = add(${a}, ${b})`, 'print(total)'),
+      mutants: [`print(${a + b})\nprint(${a + b})`, `print(${a + b})`, 'print(None)'],
+      explain: () => `add prints ${a + b} itself but returns nothing, so total is None and the second print shows None.`,
+      moral: 'Showing a value is not the same as handing it back.',
+    };
+  },
+});
+
+add({
+  key: 'fn-print-not-return-bug', concept: 'functions', type: 'bug', level: 2,
+  make(r) {
+    const n = r.int(3, 9);
+    return {
+      title: `This should print ${2 * n + 1}. Tap the line with the bug.`,
+      lines: ['def double(n):', '    print(n * 2)', '', `result = double(${n})`, 'if result is not None:', '    print(result + 1)', 'else:', '    print("no result")'],
+      bugLine: 1, fix: '    return n * 2', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `double prints its answer instead of returning it, so result is None and the output is ${buggy}. With return it prints ${fixed}.`,
+      moral: 'A function that prints is talking to you; one that returns is talking to the program.',
+    };
+  },
+});
+
+add({
+  key: 'fn-local-scope', concept: 'functions', type: 'trace', level: 2,
+  make(r) {
+    const [x, y] = [r.int(1, 9), r.int(10, 19)];
+    return {
+      title: 'What does this print?',
+      code: lines(`x = ${x}`, '', 'def change():', `    x = ${y}`, '    return x', '', 'change()', 'print(x)'),
+      mutants: [`print(${y})`, 'print(None)', `print(${x + y})`],
+      explain: (out) => `The x inside change is a new local name; the outer x is untouched, so it prints ${out}.`,
+      moral: 'A name inside a function is its own, unless you hand the value back.',
+    };
+  },
+});
+
+add({
+  key: 'fn-return-in-loop', concept: 'functions', type: 'bug', level: 2,
+  make(r) {
+    const nums = [r.int(1, 9), r.int(11, 19), r.int(1, 9)];
+    const target = nums[1];
+    return {
+      title: `contains should report whether ${target} is in the list. Tap the line with the bug.`,
+      lines: ['def contains(items, target):', '    for item in items:', '        if item == target:', '            return True', '        else:', '            return False', '', `print(contains([${nums.join(', ')}], ${target}))`],
+      bugLine: 5, fix: '            continue', symptomLine: 7,
+      fixNote: 'Drop the else, and return False only after the loop.',
+      fixedLines: ['def contains(items, target):', '    for item in items:', '        if item == target:', '            return True', '    return False', '', `print(contains([${nums.join(', ')}], ${target}))`],
+      explain: ({ buggy }) => `The function returns False after checking only the first item, so it prints ${buggy}. It should return False only after the loop has seen every item.`,
+      moral: 'Do not decide "not found" until you have looked everywhere.',
+    };
+  },
+});
+
+add({
+  key: 'fn-argument-order', concept: 'functions', type: 'trace', level: 1,
+  make(r) {
+    const [w, h] = [r.int(2, 6), r.int(7, 12)];
+    return {
+      title: 'What does this print?',
+      code: lines('def describe(width, height):', '    return f"{width} wide, {height} tall"', '', `print(describe(height=${h}, width=${w}))`),
+      mutants: [`print("${h} wide, ${w} tall")`, `print("${w}, ${h}")`, `print("width wide, height tall")`],
+      explain: (out) => `Named arguments go to the matching parameter wherever they appear, so it prints ${out}.`,
+      moral: 'Names beat positions when you want to be sure.',
+    };
+  },
+});
+
+add({
+  key: 'fn-call-twice', concept: 'functions', type: 'trace', level: 3,
+  make(r) {
+    const n = r.int(2, 5);
+    return {
+      title: 'What does this print?',
+      code: lines('def bump(counts):', '    counts.append(len(counts))', '    return counts', '', `data = [${Array.from({ length: n }, (_, i) => i).join(', ')}]`, 'bump(data)', 'bump(data)', 'print(len(data))'),
+      mutants: [`print(${n})`, `print(${n + 1})`, `print(${n * 2})`],
+      explain: (out) => `A list passed to a function is the same list, not a copy, so both calls grow data: ${out}.`,
+      moral: 'Passing a list lends it; the function can change it.',
+    };
+  },
+});
+
+// ---------------------------------------------------------------- lists and strings
+
+add({
+  key: 'list-alias', concept: 'lists', type: 'trace', level: 1,
+  make(r) {
+    const n = r.int(2, 4);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = [${Array.from({ length: n }, (_, i) => i + 1).join(', ')}]`, 'b = a', `b.append(${n + 1})`, 'print(len(a))'),
+      mutants: [`print(${n})`, `print(${n + 2})`, 'print(1)'],
+      explain: (out) => `b = a does not copy the list; both names point at the same one, so a has ${out} items.`,
+      moral: 'Two names, one list.',
+    };
+  },
+});
+
+add({
+  key: 'list-remove-while-looping', concept: 'lists', type: 'trace', level: 3,
+  make(r) {
+    const nums = r.pick([[2, 4, 5, 6, 8], [1, 2, 4, 7, 8, 10], [4, 6, 3, 8, 10]]);
+    return {
+      title: 'This tries to remove the even numbers. What does it print?',
+      code: lines(`nums = [${nums.join(', ')}]`, 'for n in nums:', '    if n % 2 == 0:', '        nums.remove(n)', 'print(nums)'),
+      mutants: [`print([${nums.filter((n) => n % 2).join(', ')}])`, 'print([])', `print([${nums.join(', ')}])`],
+      explain: (out) => `Removing an item shifts the rest left, so the loop skips the number right after each removal. It prints ${out}, with evens left behind.`,
+      moral: 'Do not change a list while you are walking through it.',
+    };
+  },
+});
+
+add({
+  key: 'list-slice', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const word = r.pick(['PYTHON', 'MARKET', 'GARDEN', 'PLANET', 'SILVER']);
+    const [a, b] = [1, r.int(3, 4)];
+    return {
+      title: 'What does this print?',
+      code: lines(`word = "${word}"`, `print(word[${a}:${b}], word[-1])`),
+      mutants: [`print("${word.slice(a, b + 1)}", "${word[0]}")`, `print("${word.slice(a - 1, b)}", "${word[word.length - 1]}")`, `print("${word.slice(a, b + 1)}", "${word[word.length - 1]}")`],
+      explain: (out) => `word[${a}:${b}] starts at index ${a} and stops before ${b}, and word[-1] is the last letter: ${out}.`,
+      moral: 'Slices include the start and exclude the end.',
+    };
+  },
+});
+
+add({
+  key: 'list-average-empty', concept: 'lists', type: 'bug', level: 2,
+  make(r) {
+    return {
+      title: 'average should return 0 for an empty list. Tap the line with the bug.',
+      lines: ['def average(values):', '    if values == None:', '        return 0', '    return sum(values) / len(values)', '', `print(average([${r.int(1, 9)}, ${r.int(1, 9)}]))`, 'print(average([]))'],
+      bugLine: 1, fix: '    if len(values) == 0:', symptomLine: 6,
+      explain: ({ buggy }) => `The first call works, but an empty list is not None, so the guard never fires and dividing by len([]) = 0 raises ${buggy.split('Error: ')[1]}. The check should be len(values) == 0.`,
+      moral: 'Ask about empty before you divide.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'list-index-last', concept: 'lists', type: 'bug', level: 1,
+  make(r) {
+    const names = r.shuffle(PEOPLE).slice(0, r.int(3, 5));
+    return {
+      title: 'This should print the last name in the list. Tap the line with the bug.',
+      lines: [`names = [${names.map((n) => `"${n}"`).join(', ')}]`, 'last = names[len(names)]', 'print(last)'],
+      bugLine: 1, fix: 'last = names[len(names) - 1]', symptomLine: 2,
+      explain: ({ buggy, fixed }) => `Indexes start at 0, so the last one is len(names) - 1. names[len(names)] raises ${buggy.split('Error: ')[1]}; the fix prints ${fixed}.`,
+      moral: 'Counting starts at zero; the last index is one less than the length.',
+    };
+  },
+});
+
+add({
+  key: 'str-immutable', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const w = r.pick(['hello', 'river', 'quiet', 'cabin']);
+    return {
+      title: 'What does this print?',
+      code: lines(`word = "${w}"`, 'word.upper()', 'print(word)'),
+      mutants: [`print("${w.toUpperCase()}")`, `print("${w[0].toUpperCase()}${w.slice(1)}")`, 'print(None)'],
+      explain: (out) => `upper() makes a new string; it does not change word, and the new one was thrown away. It prints ${out}. Use word = word.upper().`,
+      moral: 'Strings never change; you have to keep the new one.',
+    };
+  },
+});
+
+// ---------------------------------------------------------------- judge the AI (pick the correct one)
+
+add({
+  key: 'judge-max', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for largest(numbers), which returns the biggest number in a non-empty list. Which one is correct?',
+      candidates: [
+        lines('def largest(numbers):', '    best = 0', '    for n in numbers:', '        if n > best:', '            best = n', '    return best'),
+        lines('def largest(numbers):', '    best = numbers[0]', '    for i in range(len(numbers) - 1):', '        if numbers[i] > best:', '            best = numbers[i]', '    return best'),
+        lines('def largest(numbers):', '    best = numbers[0]', '    for n in numbers:', '        if n > best:', '            best = n', '    return best'),
+      ],
+      correct: 2,
+      tests: ['print(largest([3, 9, 4]))', 'print(largest([-5, -2, -8]))', 'print(largest([1, 2, 7]))'],
+      ref: 'def largest(numbers):\n    return max(numbers)',
+      whyWrong: ['Starts at 0, so a list of negative numbers wrongly gives 0.', 'range(len(numbers) - 1) never looks at the last number.', null],
+      moral: 'Try the cases the code did not expect: negatives, and the last item.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'judge-vowels', concept: 'judge', type: 'pick', level: 1,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for count_vowels(text), counting a, e, i, o, u in any case. Which one is correct?',
+      candidates: [
+        lines('def count_vowels(text):', '    count = 0', '    for ch in text:', '        if ch in "aeiou":', '            count += 1', '    return count'),
+        lines('def count_vowels(text):', '    count = 0', '    for ch in text.lower():', '        if ch in "aeiou":', '            count += 1', '    return count'),
+        lines('def count_vowels(text):', '    count = 0', '    for ch in text.lower():', '        if ch in "aeiouy":', '            count += 1', '    return count'),
+      ],
+      correct: 1,
+      tests: ['print(count_vowels("Apple"))', 'print(count_vowels("SKY"))', 'print(count_vowels("Education"))'],
+      ref: 'def count_vowels(text):\n    return sum(1 for ch in text.lower() if ch in "aeiou")',
+      whyWrong: ['Misses capital vowels, like the A in "Apple".', null, 'Counts y as a vowel, which the task did not ask for.'],
+      moral: 'Check the task’s exact words against what the code does.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'judge-palindrome', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for is_palindrome(word), which ignores case. Which one is correct?',
+      candidates: [
+        lines('def is_palindrome(word):', '    return word == word[::-1]'),
+        lines('def is_palindrome(word):', '    w = word.lower()', '    return w == w[::-1]'),
+        lines('def is_palindrome(word):', '    w = word.lower()', '    for i in range(len(w) // 2):', '        if w[i] == w[-1 - i]:', '            return True', '    return False'),
+      ],
+      correct: 1,
+      tests: ['print(is_palindrome("Level"))', 'print(is_palindrome("rotor"))', 'print(is_palindrome("radio"))', 'print(is_palindrome("abca"))'],
+      ref: 'def is_palindrome(word):\n    w = word.lower()\n    return w == "".join(reversed(w))',
+      whyWrong: ['Does not ignore case, so "Level" fails.', null, 'Returns True as soon as one pair matches, so "abca" passes.'],
+      moral: 'One matching pair proves nothing; every pair has to match.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'judge-average', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for average(values), which returns 0 for an empty list. Which one is correct?',
+      candidates: [
+        lines('def average(values):', '    return sum(values) / len(values)'),
+        lines('def average(values):', '    if not values:', '        return 0', '    return sum(values) / len(values)'),
+        lines('def average(values):', '    if not values:', '        return 0', '    return sum(values) // len(values)'),
+      ],
+      correct: 1,
+      tests: ['print(average([]))', 'print(average([1, 2]))', 'print(average([4, 4, 5]))'],
+      ref: 'def average(values):\n    return sum(values) / len(values) if values else 0',
+      whyWrong: ['Crashes with ZeroDivisionError on an empty list.', null, '// drops the fraction, so the average of 1 and 2 comes out as 1.'],
+      moral: 'Check the empty case and the odd case, not just the happy one.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'judge-fizzbuzz', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for label(n): "Fizz" for multiples of 3, "Buzz" for 5, "FizzBuzz" for both, otherwise the number as text. Which one is correct?',
+      candidates: [
+        lines('def label(n):', '    if n % 3 == 0:', '        return "Fizz"', '    if n % 5 == 0:', '        return "Buzz"', '    if n % 15 == 0:', '        return "FizzBuzz"', '    return str(n)'),
+        lines('def label(n):', '    if n % 15 == 0:', '        return "FizzBuzz"', '    if n % 3 == 0:', '        return "Fizz"', '    if n % 5 == 0:', '        return "Buzz"', '    return str(n)'),
+        lines('def label(n):', '    if n % 15 == 0:', '        return "FizzBuzz"', '    if n % 3 == 0:', '        return "Fizz"', '    if n % 5 == 0:', '        return "Buzz"', '    return n'),
+      ],
+      correct: 1,
+      tests: ['print(repr(label(9)))', 'print(repr(label(10)))', 'print(repr(label(30)))', 'print(repr(label(7)))'],
+      ref: 'def label(n):\n    return "FizzBuzz" if n % 15 == 0 else "Fizz" if n % 3 == 0 else "Buzz" if n % 5 == 0 else str(n)',
+      whyWrong: ['Checks 3 first, so 30 returns "Fizz" and the FizzBuzz case is never reached.', null, 'Returns the number itself, not text, for ordinary numbers.'],
+      moral: 'The most specific case has to come first.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  key: 'judge-second-largest', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for second_largest(numbers), the second-biggest distinct value (lists have at least two distinct values). Which one is correct?',
+      candidates: [
+        lines('def second_largest(numbers):', '    ordered = sorted(numbers)', '    return ordered[-2]'),
+        lines('def second_largest(numbers):', '    ordered = sorted(set(numbers))', '    return ordered[-2]'),
+        lines('def second_largest(numbers):', '    ordered = sorted(set(numbers))', '    return ordered[1]'),
+      ],
+      correct: 1,
+      tests: ['print(second_largest([4, 9, 9, 2]))', 'print(second_largest([1, 5, 3]))', 'print(second_largest([7, 7, 3, 1, 2]))'],
+      ref: 'def second_largest(numbers):\n    return sorted(set(numbers), reverse=True)[1]',
+      whyWrong: ['With a repeated top value, like 9, 9, it returns 9 again.', null, 'ordered[1] is the second smallest, not the second largest.'],
+      moral: 'Duplicates are where "second" gets slippery.',
+      _r: r,
+    };
+  },
+});
+
+// ---------------------------------------------------------------- Sunday capstones
+// Several concepts interacting, with the bug in the seams between them.
+
+add({
+  key: 'cap-count-passing', concept: 'capstone', concepts: ['loops', 'conditionals', 'functions'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const pass = r.pick([60, 65, 70]);
+    const scores = [pass, r.int(pass + 5, 99), r.int(30, pass - 5), pass, r.int(pass + 1, 99)];
+    return {
+      title: `count_passing should count scores of ${pass} or more. Tap the line with the bug.`,
+      lines: ['def passed(score):', `    return score > ${pass}`, '', 'def count_passing(scores):', '    count = 0', '    for s in scores:', '        if passed(s):', '            count += 1', '    return count', '', `print(count_passing([${scores.join(', ')}]))`],
+      bugLine: 1, fix: `    return score >= ${pass}`, symptomLine: 10,
+      explain: ({ buggy, fixed }) => `The loop and the if are fine; the boundary hides in the helper. Scores of exactly ${pass} fail passed(), so it prints ${buggy} instead of ${fixed}.`,
+      moral: 'Bugs hide where one piece hands work to another.',
+    };
+  },
+});
+
+add({
+  key: 'cap-first-negative', concept: 'capstone', concepts: ['loops', 'conditionals', 'functions', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const nums = [r.int(1, 9), r.int(1, 9), -r.int(1, 9), r.int(1, 9)];
+    return {
+      title: 'first_negative should return the position of the first negative number, or -1 if there is none. Tap the line with the bug.',
+      lines: ['def first_negative(numbers):', '    position = -1', '    for i in range(len(numbers)):', '        if numbers[i] < 0:', '            position = i', '    return position', '', `print(first_negative([${nums.join(', ')}, -${r.int(1, 9)}]))`],
+      bugLine: 4, fix: '            return i', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `The loop keeps going after finding a negative and overwrites position with each later one, so it prints ${buggy}, the last negative. Returning at the first one gives ${fixed}.`,
+      moral: '"First" means stop looking once you find it.',
+    };
+  },
+});
+
+add({
+  key: 'cap-word-lengths', concept: 'capstone', concepts: ['loops', 'functions', 'lists'], type: 'trace', level: 3, capstone: true,
+  make(r) {
+    const words = r.shuffle(['tree', 'ox', 'garden', 'sky', 'planet', 'a', 'river']).slice(0, 4);
+    return {
+      title: 'What does this print?',
+      code: lines('def long_words(words, size):', '    result = []', '    for w in words:', '        if len(w) > size:', '            result.append(w)', '        return result', '', `print(long_words([${words.map((w) => `"${w}"`).join(', ')}], 3))`),
+      mutants: [`print([${words.filter((w) => w.length > 3).map((w) => `'${w}'`).join(', ')}])`, 'print([])', `print([${words.filter((w) => w.length >= 3).map((w) => `'${w}'`).join(', ')}])`],
+      explain: (out) => `return result is indented inside the loop, so the function returns after the first word: ${out}.`,
+      moral: 'One indent decides whether a line runs once or every time.',
+    };
+  },
+});
+
+add({
+  key: 'cap-running-total', concept: 'capstone', concepts: ['loops', 'conditionals', 'lists'], type: 'trace', level: 3, capstone: true,
+  make(r) {
+    const nums = [r.int(1, 5), -r.int(1, 5), r.int(6, 9), -r.int(1, 5), r.int(1, 5)];
+    return {
+      title: 'What does this print?',
+      code: lines(`changes = [${nums.join(', ')}]`, 'balance = 0', 'lowest = 0', 'for c in changes:', '    balance += c', '    if balance < lowest:', '        lowest = balance', 'print(balance, lowest)'),
+      mutants: [`print(${nums.reduce((a, b) => a + b, 0)}, ${Math.min(...nums)})`, `print(${nums.reduce((a, b) => a + b, 0)}, 0)`, `print(${nums.filter((n) => n > 0).reduce((a, b) => a + b, 0)}, ${Math.min(...nums)})`],
+      explain: (out) => 'lowest tracks the lowest running balance, not the lowest single change. Walking through the list gives ' + out + '.',
+      moral: 'Know whether a variable tracks one item or everything so far.',
+    };
+  },
+});
+
+add({
+  key: 'cap-judge-median', concept: 'capstone', concepts: ['functions', 'lists', 'conditionals'], type: 'pick', level: 3, capstone: true,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for median(values): the middle value, or the average of the two middle values for an even count. Which one is correct?',
+      candidates: [
+        lines('def median(values):', '    v = sorted(values)', '    return v[len(v) // 2]'),
+        lines('def median(values):', '    mid = len(values) // 2', '    if len(values) % 2 == 1:', '        return values[mid]', '    return (values[mid - 1] + values[mid]) / 2'),
+        lines('def median(values):', '    v = sorted(values)', '    mid = len(v) // 2', '    if len(v) % 2 == 1:', '        return v[mid]', '    return (v[mid - 1] + v[mid]) / 2'),
+      ],
+      correct: 2,
+      tests: ['print(median([3, 1, 2]))', 'print(median([4, 1, 3, 2]))', 'print(median([9, 2, 5, 7]))'],
+      ref: 'import statistics\ndef median(values):\n    return statistics.median(values)',
+      whyWrong: ['Ignores the even case, so [4, 1, 3, 2] gives 3 instead of 2.5.', 'Never sorts, so the middle of [3, 1, 2] is 1.', null],
+      moral: 'A plausible answer for one example is not a proof.',
+      _r: r,
+    };
+  },
+});
+
+module.exports = { TEMPLATES: T, NAMES, ITEMS, PEOPLE, show };

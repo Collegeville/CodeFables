@@ -1,3 +1,55 @@
 # CodeFables
 
-A daily puzzle for reading and judging code.
+A daily puzzle for reading and judging code. The player never writes code: they read a few lines of Python, predict what it prints, spot the planted bug, or pick the one correct version among three AI suggestions. It is the entry-level game in the Fables family, aimed at first-semester (CS1) content, and is built on [FablesCore](https://github.com/Collegeville/FablesCore).
+
+## Puzzle types
+
+| Type | What the player does |
+| --- | --- |
+| Trace it | Reads the code and chooses what it prints, from four outputs. The wrong choices are what the code would print under a common misconception. |
+| Spot the bug | Taps the line with the planted bug. Afterwards the fix and the real outputs are shown. A tap one line away shows as yellow in the shared grid. |
+| Judge the AI | Reads three implementations of one small task and taps the correct one. Afterwards the explanation says what is wrong with each of the others. |
+
+Every puzzle covers one of six concepts (variables, conditionals, loops, functions, lists and strings, judge the AI) and ends with a one-line moral. Players get two tries.
+
+## Preview
+
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-12-02` to the end of the address to play another day; the bank covers 2026-11-30 through 2026-12-27.
+
+## How the puzzles are made and checked
+
+Puzzles come from templates in `tools/templates.js`, each a small piece of Python with chosen values. `node tools/build-bank.js` (or ask Claude to) makes the bank, `puzzles/bank.js`:
+
+- **Every answer comes from running the code**, in Python, by `tools/runner.py`. Nothing in the bank is typed by hand. A trace puzzle is kept only if it has four different printed outputs; a bug puzzle only if the bug really changes what is printed and the fix runs cleanly; a judge puzzle only if exactly the marked candidate behaves like a reference implementation on its tests. A draw that fails is retried with new values.
+- **Difficulty** is scored from the code's structure: lines, concepts combined, nesting depth, the distance between the bug and where its symptom shows, the puzzle type and the template's level. Sunday capstones add the number of concepts they combine.
+- **Weeks** follow themes (variables and conditionals; loops and lists; functions and lists; functions, conditionals and loops). Each week climbs from Monday to Saturday and ends with a Sunday capstone where several concepts interact and the bug hides in the seams. No template repeats in the daily track.
+- **The first bank** is four weeks of daily puzzles (28) and 60 unlimited ones across all concepts and three levels.
+
+To add puzzles, add a template and rebuild. Existing puzzles keep their IDs and numbers only if they are not regenerated, so extend the bank rather than rebuilding it once the game is live.
+
+## Publishing
+
+`.github/workflows/publish.yml` runs just after midnight US Central every day, on every push to `main`, and on demand. It runs the tests, builds `dist/` with `tools/build-site.js`, and deploys to GitHub Pages. Only daily puzzles through today are published, so tomorrow's answers cannot be read from the site. One-time setup: in **Settings > Pages**, set the source to **GitHub Actions**.
+
+## FablesCore
+
+The `fables-core` folder is a copy of FablesCore (see `fables-core/VERSION`). The **Update FablesCore** workflow checks weekly for a newer release and opens a pull request with it. One-time setup: **Settings > Actions > General > Workflow permissions**, tick **Allow GitHub Actions to create and approve pull requests**.
+
+## Decisions
+
+- Python, because it is the most common CS1 language and what students see when AI hands them code.
+- Expected outputs are stored, not computed in the browser (no Pyodide): fast, works offline, and every stored output is verified by running the code when the bank is built.
+- Two tries per puzzle.
+- Judge-the-AI puzzles explain what is wrong with each wrong suggestion after the player answers, rather than asking the player to name it. A second step that asks "what's wrong with B?" could come later.
+
+## Tests
+
+`npm test` (Node 20 or later and python3). It rebuilds the bank from the templates and checks it matches the committed file, so every answer is re-verified by running the code; checks the bank against the core's rules; and checks the published-site build.
+
+## License
+
+Code is under the [MIT License](LICENSE). Documents, written content, images, audio, and video are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [LICENSE-CONTENT](LICENSE-CONTENT). © 2026 Michael A. Heroux.
+
+## Image policy
+
+No photos or likenesses of any real person, living or dead, appear in this repo or on anything built from it. All images are created together with Claude, so Michael A. Heroux owns them and they are licensed CC BY 4.0. The only exception is Michael himself: his standard professional portrait and an occasional informal photo. Any other exception needs Michael's explicit approval for that specific case. Future contributors, including AI coding sessions, must follow this policy.

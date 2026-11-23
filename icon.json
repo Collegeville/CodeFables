@@ -1,0 +1,12 @@
+{
+  "color": "#1d4ed8",
+  "accent": "#f97316",
+  "out": "icons",
+  "alt": "CodeFables icon: four short indented lines of code, with the third line flagged",
+  "symbol": [
+    { "rect": [0.20, 0.27, 0.46, 0.08], "fill": "paper" },
+    { "rect": [0.30, 0.40, 0.40, 0.08], "fill": "paper" },
+    { "rect": [0.30, 0.53, 0.50, 0.08], "fill": "accent" },
+    { "rect": [0.20, 0.66, 0.30, 0.08], "fill": "paper" }
+  ]
+}
