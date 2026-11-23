@@ -671,4 +671,336 @@ add({
   },
 });
 
+
+// ---------------------------------------------------------------- second set (bank extension, 2026-11)
+// Added to extend the daily track past its first four weeks. Same rules as above: every printed
+// value comes from running the code.
+
+add({
+  edition: 2,
+  key: 'var-chain-update', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 6)];
+    return {
+      title: 'What does this print?',
+      code: lines(`x = ${a}`, 'y = x', `x = x + ${b}`, 'print(x, y)'),
+      mutants: [`print(${a + b}, ${a + b})`, `print(${a}, ${a + b})`, `print(${a}, ${a})`],
+      explain: (out) => `y = x copies the value ${a} into y. Changing x afterwards leaves y alone, so it prints ${out}.`,
+      moral: 'Assignment copies the value at that moment, not a link to the other name.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'var-tuple-step', concept: 'variables', type: 'trace', level: 3,
+  make(r) {
+    const [a, b] = [r.int(1, 3), r.int(2, 5)];
+    return {
+      title: 'What does this print?',
+      code: lines(`a = ${a}`, `b = ${b}`, 'a, b = b, a + b', 'a, b = b, a + b', 'print(a, b)'),
+      mutants: [lines(`a = ${a}`, `b = ${b}`, 'a = b', 'b = a + b', 'a = b', 'b = a + b', 'print(a, b)'), `print(${b}, ${a + b})`, `print(${a + 2 * b}, ${a + b})`],
+      explain: (out) => 'Both values on the right are worked out before either name changes. After two steps the pair is ' + out + '.',
+      moral: 'In a, b = ..., the right side is finished before anything is assigned.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'cond-two-ifs', concept: 'conditionals', type: 'trace', level: 2,
+  make(r) {
+    const score = r.int(81, 99);
+    return {
+      title: 'What does this print?',
+      code: lines(`score = ${score}`, 'result = "fail"', 'if score > 50:', '    result = "pass"', 'if score > 80:', '    result = "great"', 'print(result)'),
+      mutants: ['print("pass")', 'print("fail")', 'print("pass great")'],
+      explain: (out) => `These are two separate ifs, not if-elif, so both run for ${score}: the second one overwrites the first. It prints ${out}.`,
+      moral: 'Separate ifs all get their turn; only elif stops at the first match.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'cond-truthy-list', concept: 'conditionals', type: 'trace', level: 3,
+  make(r) {
+    const items = r.pick(['[0]', '[""]', '[False]', '[0, 0]']);
+    return {
+      title: 'What does this print?',
+      code: lines(`items = ${items}`, 'if items:', '    print("has items")', 'else:', '    print("empty")'),
+      mutants: ['print("empty")', 'print("has items")\nprint("empty")', 'print(False)'],
+      explain: (out) => `A list counts as true whenever it has anything in it, even ${items}, whose contents look "empty". It prints ${out}.`,
+      moral: 'Ask what is being tested: the list, or the things inside it.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'loop-range-down', concept: 'loops', type: 'trace', level: 2,
+  make(r) {
+    const n = r.int(7, 12);
+    const step = r.pick([2, 3]);
+    return {
+      title: 'What does this print?',
+      code: lines('total = 0', `for i in range(${n}, 0, -${step}):`, '    total += i', 'print(total)'),
+      mutants: [`print(sum(range(0, ${n}, ${step})))`, `print(sum(range(1, ${n + 1})))`, `print(sum(range(${n} - ${step}, 0, -${step})))`, `print(sum(range(${n}, 0, -1)))`],
+      explain: (out) => `range(${n}, 0, -${step}) counts down from ${n} by ${step} and stops before 0. Adding those up gives ${out}.`,
+      moral: 'A range that counts down still stops before its end value.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'loop-index-not-value', concept: 'loops', type: 'bug', level: 2,
+  make(r) {
+    const prices = [r.int(3, 9), r.int(10, 19), r.int(20, 29)];
+    return {
+      title: 'This should add up the prices. Tap the line with the bug.',
+      lines: [`prices = [${prices.join(', ')}]`, 'total = 0', 'for i in range(len(prices)):', '    total += i', 'print(total)'],
+      bugLine: 3, fix: '    total += prices[i]', symptomLine: 4,
+      explain: ({ buggy, fixed }) => `i is the position (0, 1, 2), not the price, so it adds up positions and prints ${buggy}. Adding prices[i] gives ${fixed}.`,
+      moral: 'Know whether your loop variable is the position or the item.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'fn-no-return', concept: 'functions', type: 'bug', level: 1,
+  make(r) {
+    const [w, h] = [r.int(2, 9), r.int(2, 9)];
+    return {
+      title: `area should give ${w * h} for a ${w} by ${h} rectangle. Tap the line with the bug.`,
+      lines: ['def area(width, height):', '    width * height', '', `print(area(${w}, ${h}))`],
+      bugLine: 1, fix: '    return width * height', symptomLine: 3,
+      explain: ({ buggy, fixed }) => `The function works out width * height and then throws it away, so it gives back ${buggy}. With return it prints ${fixed}.`,
+      moral: 'Computing a value is not the same as returning it.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'fn-rebind-param', concept: 'functions', type: 'trace', level: 3,
+  make(r) {
+    const n = r.int(2, 5);
+    return {
+      title: 'What does this print?',
+      code: lines('def reset(numbers):', '    numbers = []', '', `data = [${Array.from({ length: n }, (_, i) => i + 1).join(', ')}]`, 'reset(data)', 'print(len(data))'),
+      mutants: ['print(0)', `print(${n - 1})`, 'print(None)'],
+      explain: (out) => `numbers = [] points the function's own name at a new empty list; data is untouched, so it prints ${out}. (numbers.clear() would have emptied data.)`,
+      moral: 'Changing what a parameter names is not the same as changing what it named.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'list-sort-none', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const nums = r.shuffle([r.int(1, 9), r.int(10, 19), r.int(20, 29)]);
+    return {
+      title: 'What does this print?',
+      code: lines(`nums = [${nums.join(', ')}]`, 'result = nums.sort()', 'print(result)'),
+      mutants: [`print([${[...nums].sort((a, b) => a - b).join(', ')}])`, `print([${nums.join(', ')}])`, `print([${[...nums].sort((a, b) => b - a).join(', ')}])`],
+      explain: (out) => `sort() sorts the list in place and returns None, so result is ${out}. sorted(nums) would return a new sorted list.`,
+      moral: 'Some methods change the list and hand back nothing.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'str-split-count', concept: 'lists', type: 'trace', level: 1,
+  make(r) {
+    const word = r.pick(['the', 'red', 'big']);
+    const other = r.shuffle(['cat', 'dog', 'hat', 'box', 'sun']).slice(0, 3);
+    const words = r.shuffle([word, word, ...other]);
+    return {
+      title: 'What does this print?',
+      code: lines(`sentence = "${words.join(' ')}"`, 'words = sentence.split()', `print(words.count("${word}"), len(words))`),
+      mutants: [`print(2, ${words.join(' ').length})`, 'print(1, 5)', 'print(2, 4)'],
+      explain: (out) => `split() makes a list of the ${words.length} words; "${word}" appears in it twice. It prints ${out}.`,
+      moral: 'Splitting turns a sentence into a list you can count.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'list-slice-copy', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const n = r.int(2, 4);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = [${Array.from({ length: n }, (_, i) => i + 1).join(', ')}]`, 'b = a[:]', `b.append(${n + 1})`, 'print(len(a), len(b))'),
+      mutants: [`print(${n + 1}, ${n + 1})`, `print(${n}, ${n})`, `print(${n + 1}, ${n})`],
+      explain: (out) => `a[:] makes a new copy of the list, so appending to b leaves a alone: ${out}. (Compare b = a, which shares one list.)`,
+      moral: 'A slice is a copy; plain assignment is a second name.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'judge-count-words', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for count_words(text), the number of words separated by spaces (extra spaces don\'t make extra words). Which one is correct?',
+      candidates: [
+        lines('def count_words(text):', '    return len(text.split(" "))'),
+        lines('def count_words(text):', '    return len(text.split())'),
+        lines('def count_words(text):', '    return text.count(" ") + 1'),
+      ],
+      correct: 1,
+      tests: ['print(count_words("one two three"))', 'print(count_words("one  two"))', 'print(count_words(""))'],
+      ref: 'def count_words(text):\n    return sum(1 for w in text.split())',
+      whyWrong: ['split(" ") makes an empty "word" between two spaces in a row.', null, 'Counts spaces, so double spaces and an empty string both come out wrong.'],
+      moral: 'Try the messy input: double spaces, and nothing at all.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'judge-reverse', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for reversed_copy(items), which returns a new list in reverse order and leaves items unchanged. Which one is correct?',
+      candidates: [
+        lines('def reversed_copy(items):', '    return items.reverse()'),
+        lines('def reversed_copy(items):', '    items.reverse()', '    return items'),
+        lines('def reversed_copy(items):', '    return items[::-1]'),
+      ],
+      correct: 2,
+      tests: ['data = [1, 2, 3]', 'print(reversed_copy(data))', 'print(data)'],
+      ref: 'def reversed_copy(items):\n    return list(reversed(items))',
+      whyWrong: ['reverse() changes the list and returns None.', 'Returns the right order, but has reversed the caller\'s list too.', null],
+      moral: 'Check what the function does to its input, not only what it returns.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'cap-grade-letters', concept: 'capstone', concepts: ['functions', 'conditionals', 'loops'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const scores = [r.int(90, 99), r.int(60, 69), r.int(90, 99), r.int(75, 85), r.int(40, 55)];
+    return {
+      title: 'count_as should count the scores that earn an A (90 or more). Tap the line with the bug.',
+      lines: ['def letter(score):', '    if score >= 60:', '        return "pass"', '    elif score >= 90:', '        return "A"', '    return "fail"', '', 'def count_as(scores):', '    count = 0', '    for s in scores:', '        if letter(s) == "A":', '            count += 1', '    return count', '', `print(count_as([${scores.join(', ')}]))`],
+      bugLine: 1, fix: '    if score >= 90:', symptomLine: 14,
+      fixNote: 'Test the higher bar first: if score >= 90 return "A", then elif score >= 60 return "pass".',
+      fixedLines: ['def letter(score):', '    if score >= 90:', '        return "A"', '    elif score >= 60:', '        return "pass"', '    return "fail"', '', 'def count_as(scores):', '    count = 0', '    for s in scores:', '        if letter(s) == "A":', '            count += 1', '    return count', '', `print(count_as([${scores.join(', ')}]))`],
+      explain: ({ buggy, fixed }) => `Every score of 90 or more is also 60 or more, so the first test catches it and "A" is never returned: it prints ${buggy} instead of ${fixed}. The loop and the count are fine.`,
+      moral: 'When conditions overlap, the order of the checks is the logic.',
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'cap-average-positive', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const nums = [r.int(2, 9) * 2, -r.int(1, 9), r.int(2, 9) * 2, -r.int(1, 9)];
+    return {
+      title: 'average_positive should average only the positive numbers. Tap the line with the bug.',
+      lines: ['def average_positive(numbers):', '    total = 0', '    count = 0', '    for n in numbers:', '        if n > 0:', '            total += n', '            count += 1', '    return total / len(numbers)', '', `print(average_positive([${nums.join(', ')}]))`],
+      bugLine: 7, fix: '    return total / count', symptomLine: 9,
+      explain: ({ buggy, fixed }) => `The loop counts the positive numbers but the last line ignores that count and divides by every number, negatives included: ${buggy} instead of ${fixed}.`,
+      moral: 'If you count something, use the count.',
+    };
+  },
+});
+
+
+add({
+  edition: 2,
+  key: 'judge-is-prime', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for is_prime(n), true when n is a whole number above 1 with no divisors but 1 and itself. Which one is correct?',
+      candidates: [
+        lines('def is_prime(n):', '    for d in range(2, n):', '        if n % d == 0:', '            return False', '    return True'),
+        lines('def is_prime(n):', '    if n < 2:', '        return False', '    for d in range(2, n):', '        if n % d == 0:', '            return False', '    return True'),
+        lines('def is_prime(n):', '    if n < 2:', '        return False', '    for d in range(2, n):', '        if n % d == 0:', '            return False', '        return True'),
+      ],
+      correct: 1,
+      tests: ['print(is_prime(1))', 'print(is_prime(7))', 'print(is_prime(9))', 'print(is_prime(2))'],
+      ref: 'def is_prime(n):\n    return n > 1 and all(n % d for d in range(2, n))',
+      whyWrong: ['Says 1 is prime: the loop never runs, so it falls through to True.', null, 'Returns True after checking only 2, so 9 counts as prime.'],
+      moral: 'Check the smallest cases, and check that the loop really finishes.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'judge-unique', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for unique(items), the items with repeats removed, keeping their first-seen order. Which one is correct?',
+      candidates: [
+        lines('def unique(items):', '    return list(set(items))'),
+        lines('def unique(items):', '    result = []', '    for x in items:', '        if x not in result:', '            result.append(x)', '    return result'),
+        lines('def unique(items):', '    result = []', '    for i in range(1, len(items)):', '        if items[i] != items[i - 1]:', '            result.append(items[i])', '    return result'),
+      ],
+      correct: 1,
+      tests: ['print(unique([3, 1, 3, 2, 1]))', 'print(unique(["b", "a", "b"]))', 'print(unique([]))'],
+      ref: 'def unique(items):\n    return list(dict.fromkeys(items))',
+      whyWrong: ['A set forgets the order, so the result can come out shuffled.', null, 'Only removes repeats that sit next to each other, and drops the first item.'],
+      moral: 'Read the whole requirement: "keeping their order" is part of it.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'judge-find-index', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for find(items, target), the position of the first match, or -1 if there is none. Which one is correct?',
+      candidates: [
+        lines('def find(items, target):', '    for i in range(len(items)):', '        if items[i] == target:', '            return i', '    return -1'),
+        lines('def find(items, target):', '    position = -1', '    for i in range(len(items)):', '        if items[i] == target:', '            position = i', '    return position'),
+        lines('def find(items, target):', '    for i in range(len(items)):', '        if items[i] == target:', '            return i', '        return -1'),
+      ],
+      correct: 0,
+      tests: ['print(find([5, 8, 5], 5))', 'print(find([5, 8, 2], 2))', 'print(find([], 4))'],
+      ref: 'def find(items, target):\n    return items.index(target) if target in items else -1',
+      whyWrong: [null, 'Keeps going after a match, so it returns the last match, not the first.', 'Gives up after the first item, so a match later on is missed.'],
+      moral: '"First" and "any" both need care about when the loop stops.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 2,
+  key: 'judge-digit-sum', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for digit_sum(n), the sum of the digits of a whole number 0 or more. Which one is correct?',
+      candidates: [
+        lines('def digit_sum(n):', '    total = 0', '    while n > 0:', '        total += n % 10', '        n = n // 10', '    return total'),
+        lines('def digit_sum(n):', '    total = 0', '    while n > 0:', '        total += n % 10', '        n = n / 10', '    return total'),
+        lines('def digit_sum(n):', '    total = 0', '    for ch in str(n):', '        total += ch', '    return total'),
+      ],
+      correct: 0,
+      tests: ['print(digit_sum(472))', 'print(digit_sum(0))', 'print(digit_sum(9))'],
+      ref: 'def digit_sum(n):\n    return sum(int(c) for c in str(n))',
+      whyWrong: [null, '/ keeps the fraction, so n never becomes a clean 0 and the total picks up decimal leftovers.', 'Adds characters to a number, which raises a TypeError; each digit needs int(ch).'],
+      moral: 'Know which division you are using, and what type each value is.',
+      _r: r,
+    };
+  },
+});
+
 module.exports = { TEMPLATES: T, NAMES, ITEMS, PEOPLE, show };

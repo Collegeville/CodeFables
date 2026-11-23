@@ -18,8 +18,16 @@ test('the committed bank is exactly what the builder makes', () => {
 
 test('the bank passes the core checks: IDs, serials, Sunday capstones, the weekly climb', () => {
   assert.deepEqual(Fables.validateBank(committed), { ok: true, errors: [] });
-  assert.equal(committed.daily.length, 28);
-  assert.equal(committed.unlimited.length, 60);
+  assert.equal(committed.daily.length, 84); // 12 weeks, 2026-11-23 to 2027-02-14
+  assert.equal(committed.unlimited.length, 90);
+});
+
+// The first edition is published: players have records, streaks and links against it. Extending
+// the bank must leave every one of those puzzles exactly as it was, IDs and serials included.
+test('extending the bank never changes a puzzle that already exists', () => {
+  const v1 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v1.json'), 'utf8'));
+  assert.deepEqual(committed.daily.slice(0, v1.daily.length), v1.daily);
+  assert.deepEqual(committed.unlimited.slice(0, v1.unlimited.length), v1.unlimited);
 });
 
 test('every puzzle has a well-formed answer, explanation and moral', () => {
@@ -37,9 +45,15 @@ test('every puzzle has a well-formed answer, explanation and moral', () => {
   }
 });
 
-test('the daily track uses each template at most once and covers every concept and type', () => {
-  const templates = committed.daily.map((p) => p.template);
-  assert.equal(new Set(templates).size, templates.length);
+test('a template comes back in the daily track only after four weeks, and every concept and type appears', () => {
+  const lastWeek = new Map();
+  committed.daily.forEach((p, i) => {
+    const week = Math.floor(i / 7);
+    if (!p.capstone && lastWeek.has(p.template)) assert.ok(week - lastWeek.get(p.template) > 4, `${p.id}: ${p.template} repeats too soon`);
+    lastWeek.set(p.template, week);
+  });
+  const fingerprints = committed.daily.map((p) => JSON.stringify([p.code, p.lines, p.choices]));
+  assert.equal(new Set(fingerprints).size, fingerprints.length, 'two daily puzzles are identical');
   const concepts = new Set(committed.daily.map((p) => p.concept));
   for (const c of ['variables', 'conditionals', 'loops', 'functions', 'lists', 'judge']) assert.ok(concepts.has(c), c);
   assert.deepEqual(new Set(committed.daily.map((p) => p.type)), new Set(['trace', 'bug', 'pick']));
@@ -54,7 +68,7 @@ test('the published site holds only daily puzzles through today', () => {
     const sandbox = {};
     new Function('window', readFileSync(join(out, 'puzzles', 'bank.js'), 'utf8'))(sandbox);
     assert.equal(sandbox.CODEFABLES_BANK.daily.at(-1).date, tenth);
-    assert.equal(sandbox.CODEFABLES_BANK.unlimited.length, 60);
+    assert.equal(sandbox.CODEFABLES_BANK.unlimited.length, committed.unlimited.length);
     assert.ok(readFileSync(join(out, 'index.html'), 'utf8').includes('CodeFables'));
   } finally {
     rmSync(out, { recursive: true, force: true });
