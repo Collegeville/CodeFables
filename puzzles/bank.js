@@ -3,7 +3,7 @@ window.CODEFABLES_BANK = {
  "game": "CodeFables",
  "seed": "codefables-v1",
  "generator": "build-bank.js v1",
- "firstDay": "2026-11-30",
+ "firstDay": "2026-11-23",
  "daily": [
   {
    "id": "cf-d-0001",
@@ -31,7 +31,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "date": "2026-11-30",
+   "date": "2026-11-23",
    "capstone": false,
    "serial": 1
   },
@@ -61,7 +61,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 4.35,
-   "date": "2026-12-01",
+   "date": "2026-11-24",
    "capstone": false,
    "serial": 2
   },
@@ -93,7 +93,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.3,
-   "date": "2026-12-02",
+   "date": "2026-11-25",
    "capstone": false,
    "serial": 3
   },
@@ -123,7 +123,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.85,
-   "date": "2026-12-03",
+   "date": "2026-11-26",
    "capstone": false,
    "serial": 4
   },
@@ -153,7 +153,7 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 6.7,
-   "date": "2026-12-04",
+   "date": "2026-11-27",
    "capstone": false,
    "serial": 5
   },
@@ -181,7 +181,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 7.55,
-   "date": "2026-12-05",
+   "date": "2026-11-28",
    "capstone": false,
    "serial": 6
   },
@@ -220,7 +220,7 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 14,
    "capstone": true,
-   "date": "2026-12-06",
+   "date": "2026-11-29",
    "serial": 7
   },
   {
@@ -249,7 +249,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "date": "2026-12-07",
+   "date": "2026-11-30",
    "capstone": false,
    "serial": 8
   },
@@ -279,7 +279,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3,
-   "date": "2026-12-08",
+   "date": "2026-12-01",
    "capstone": false,
    "serial": 9
   },
@@ -309,7 +309,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.55,
-   "date": "2026-12-09",
+   "date": "2026-12-02",
    "capstone": false,
    "serial": 10
   },
@@ -339,7 +339,7 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 7.05,
-   "date": "2026-12-10",
+   "date": "2026-12-03",
    "capstone": false,
    "serial": 11
   },
@@ -373,7 +373,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 7.55,
-   "date": "2026-12-11",
+   "date": "2026-12-04",
    "capstone": false,
    "serial": 12
   },
@@ -401,7 +401,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 9.15,
-   "date": "2026-12-12",
+   "date": "2026-12-05",
    "capstone": false,
    "serial": 13
   },
@@ -432,7 +432,7 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 10.8,
    "capstone": true,
-   "date": "2026-12-13",
+   "date": "2026-12-06",
    "serial": 14
   },
   {
@@ -461,7 +461,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "date": "2026-12-14",
+   "date": "2026-12-07",
    "capstone": false,
    "serial": 15
   },
@@ -491,7 +491,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "date": "2026-12-15",
+   "date": "2026-12-08",
    "capstone": false,
    "serial": 16
   },
@@ -521,7 +521,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.1,
-   "date": "2026-12-16",
+   "date": "2026-12-09",
    "capstone": false,
    "serial": 17
   },
@@ -551,7 +551,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "date": "2026-12-17",
+   "date": "2026-12-10",
    "capstone": false,
    "serial": 18
   },
@@ -581,7 +581,7 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 6.45,
-   "date": "2026-12-18",
+   "date": "2026-12-11",
    "capstone": false,
    "serial": 19
   },
@@ -609,7 +609,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.45,
-   "date": "2026-12-19",
+   "date": "2026-12-12",
    "capstone": false,
    "serial": 20
   },
@@ -640,7 +640,7 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 11.65,
    "capstone": true,
-   "date": "2026-12-20",
+   "date": "2026-12-13",
    "serial": 21
   },
   {
@@ -669,7 +669,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "date": "2026-12-21",
+   "date": "2026-12-14",
    "capstone": false,
    "serial": 22
   },
@@ -699,7 +699,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.6,
-   "date": "2026-12-22",
+   "date": "2026-12-15",
    "capstone": false,
    "serial": 23
   },
@@ -732,7 +732,7 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 5.55,
-   "date": "2026-12-23",
+   "date": "2026-12-16",
    "capstone": false,
    "serial": 24
   },
@@ -762,7 +762,7 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.85,
-   "date": "2026-12-24",
+   "date": "2026-12-17",
    "capstone": false,
    "serial": 25
   },
@@ -797,7 +797,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.85,
-   "date": "2026-12-25",
+   "date": "2026-12-18",
    "capstone": false,
    "serial": 26
   },
@@ -825,7 +825,7 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 8.2,
-   "date": "2026-12-26",
+   "date": "2026-12-19",
    "capstone": false,
    "serial": 27
   },
@@ -861,7 +861,7 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 13.6,
    "capstone": true,
-   "date": "2026-12-27",
+   "date": "2026-12-20",
    "serial": 28
   }
  ],

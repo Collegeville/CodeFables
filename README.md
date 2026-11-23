@@ -14,7 +14,7 @@ Every puzzle covers one of six concepts (variables, conditionals, loops, functio
 
 ## Preview
 
-In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-12-02` to the end of the address to play another day; the bank covers 2026-11-30 through 2026-12-27.
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the first bank covers 2026-11-23 through 2026-12-20.
 
 ## How the puzzles are made and checked
 

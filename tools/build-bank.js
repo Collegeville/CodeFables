@@ -19,7 +19,7 @@ const Fables = require('../fables-core/fables.js');
 const { TEMPLATES } = require('./templates.js');
 
 const SEED = 'codefables-v1';
-const FIRST_MONDAY = '2026-11-30';
+const FIRST_MONDAY = '2026-11-23';
 const ROOT = join(__dirname, '..');
 
 // ---------- seeded random numbers

@@ -48,11 +48,12 @@ test('the daily track uses each template at most once and covers every concept a
 test('the published site holds only daily puzzles through today', () => {
   const out = mkdtempSync(join(tmpdir(), 'codefables-'));
   try {
-    const r = buildSite('2026-12-09', out);
+    const tenth = Fables.addDays(committed.firstDay, 9);
+    const r = buildSite(tenth, out);
     assert.equal(r.daily, 10);
     const sandbox = {};
     new Function('window', readFileSync(join(out, 'puzzles', 'bank.js'), 'utf8'))(sandbox);
-    assert.equal(sandbox.CODEFABLES_BANK.daily.at(-1).date, '2026-12-09');
+    assert.equal(sandbox.CODEFABLES_BANK.daily.at(-1).date, tenth);
     assert.equal(sandbox.CODEFABLES_BANK.unlimited.length, 60);
     assert.ok(readFileSync(join(out, 'index.html'), 'utf8').includes('CodeFables'));
   } finally {
