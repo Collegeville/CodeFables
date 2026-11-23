@@ -56,17 +56,32 @@ function runAll(jobs) {
 const shown = (res) => [res.out, res.error && `Error: ${res.error}`].filter(Boolean).join('\n') || '(nothing)';
 
 // ---------- the plan: what each week and the unlimited track draw on
+// The first four weeks (edition 1) are published and must never change: they draw only on the
+// first set of templates. Weeks 5 to 12 (edition 2, added November 2026) draw on both sets, and
+// a template may come back after four weeks, with new values.
 const WEEKS = [
   { theme: ['variables', 'conditionals'], judge: 'judge-vowels', capstone: 'cap-count-passing' },
   { theme: ['loops', 'lists'], judge: 'judge-max', capstone: 'cap-running-total' },
   { theme: ['functions', 'lists'], judge: 'judge-palindrome', capstone: 'cap-word-lengths' },
   { theme: ['functions', 'conditionals', 'loops'], judge: 'judge-fizzbuzz', capstone: 'cap-first-negative' },
+  { edition: 2, theme: ['variables', 'loops'], judge: 'judge-count-words', capstone: 'cap-grade-letters' },
+  { edition: 2, theme: ['conditionals', 'lists'], judge: 'judge-reverse', capstone: 'cap-average-positive' },
+  { edition: 2, theme: ['functions', 'loops'], judge: 'judge-average', capstone: 'cap-judge-median' },
+  { edition: 2, theme: ['variables', 'conditionals'], judge: 'judge-second-largest', capstone: 'cap-count-passing' },
+  { edition: 2, theme: ['loops', 'lists'], judge: 'judge-is-prime', capstone: 'cap-running-total' },
+  { edition: 2, theme: ['functions', 'lists'], judge: 'judge-unique', capstone: 'cap-word-lengths' },
+  { edition: 2, theme: ['functions', 'conditionals', 'loops'], judge: 'judge-find-index', capstone: 'cap-first-negative' },
+  { edition: 2, theme: ['variables', 'lists'], judge: 'judge-digit-sum', capstone: 'cap-grade-letters' },
 ];
+const REPEAT_AFTER_WEEKS = 4;
 const UNLIMITED = { variables: 11, conditionals: 11, loops: 12, functions: 11, lists: 12 };
 const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-median'];
+// Edition 2 Unlimited puzzles are appended after U-60, so no existing number moves.
+const UNLIMITED_2 = { variables: 5, conditionals: 5, loops: 6, functions: 6, lists: 8 };
 
 const byKey = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
-const ofConcept = (c) => TEMPLATES.filter((t) => t.concept === c);
+const ofConcept = (c, edition = 1) => TEMPLATES.filter((t) => t.concept === c && (t.edition ?? 1) <= edition);
+const onlyEdition = (c, edition) => TEMPLATES.filter((t) => t.concept === c && (t.edition ?? 1) === edition);
 
 // Draw one spec from a template. Each draw gets its own random stream, so a retry changes only
 // that puzzle and the rest of the bank stays the same.
@@ -128,9 +143,8 @@ function assemble(d, res) {
 }
 
 // Draw, run and check every slot, retrying failed draws until all pass.
-function realize(slots) {
+function realize(slots, seen = new Set()) {
   const done = new Map();
-  const seen = new Set();
   let pending = slots.map((s) => ({ ...s, attempt: 0 }));
   for (let round = 0; pending.length && round < 40; round++) {
     const draws = pending.map((s) => draw(byKey[s.template], s.label, s.attempt));
@@ -180,21 +194,22 @@ function clean(p, capstone) {
 function build() {
   const plan = rng(`${SEED}:plan`);
   const daily = [];
-  const used = new Set(); // no template repeats within the daily track
+  const lastUsed = new Map(); // template -> week; a template returns only after REPEAT_AFTER_WEEKS
+  const dailySeen = new Set(); // no two daily puzzles alike, across all weeks
   WEEKS.forEach((week, w) => {
     // Five themed puzzles spread over the week's concepts and levels, plus one judge-the-AI.
-    const pool = plan.shuffle(week.theme.flatMap(ofConcept));
+    const pool = plan.shuffle(week.theme.flatMap((c) => ofConcept(c, week.edition ?? 1)));
     const picked = [];
     for (const level of [1, 1, 2, 2, 3]) {
-      const fresh = (x) => !picked.includes(x) && !used.has(x.key);
+      const fresh = (x) => !picked.includes(x) && !(lastUsed.has(x.key) && w - lastUsed.get(x.key) <= REPEAT_AFTER_WEEKS);
       const t = pool.find((x) => fresh(x) && x.level === level) ?? pool.find(fresh);
       if (!t) throw new Error(`Week ${w + 1} ran out of unused ${week.theme.join('/')} templates`);
       picked.push(t);
-      used.add(t.key);
+      lastUsed.set(t.key, w);
     }
     const slots = [...picked.map((t) => t.key), week.judge].map((key, i) => ({ template: key, label: `w${w}-${i}` }));
-    const regular = realize(slots).map((p) => clean(p, false));
-    const [capstone] = realize([{ template: week.capstone, label: `w${w}-cap` }]).map((p) => ({ ...clean(p, true), capstone: true }));
+    const regular = realize(slots, dailySeen).map((p) => clean(p, false));
+    const [capstone] = realize([{ template: week.capstone, label: `w${w}-cap` }], dailySeen).map((p) => ({ ...clean(p, true), capstone: true }));
     daily.push(...Fables.planWeek([...regular, capstone], Fables.addDays(FIRST_MONDAY, 7 * w)));
   });
 
@@ -210,11 +225,19 @@ function build() {
   });
   // Unlimited order: by concept, then easiest first, so "next" climbs gently.
   const conceptOrder = ['variables', 'conditionals', 'loops', 'functions', 'lists', 'judge', 'mixed'];
-  unlimited.sort((a, b) => conceptOrder.indexOf(a.concept) - conceptOrder.indexOf(b.concept) || a.level - b.level || a.difficulty - b.difficulty);
+  const byConcept = (a, b) => conceptOrder.indexOf(a.concept) - conceptOrder.indexOf(b.concept) || a.level - b.level || a.difficulty - b.difficulty;
+  unlimited.sort(byConcept);
+  // Edition 2, sorted the same way among themselves and appended after the first edition.
+  const slots2 = [];
+  for (const [concept, count] of Object.entries(UNLIMITED_2)) {
+    const templates = onlyEdition(concept, 2);
+    for (let k = 0; k < count; k++) slots2.push({ template: templates[k % templates.length].key, label: `u2-${concept}-${k}` });
+  }
+  unlimited.push(...realize(slots2).map((p) => clean(p, false)).sort(byConcept));
 
   const number = (list, prefix) => Fables.assignSerials(list).map((p) => ({ id: `${prefix}-${String(p.serial).padStart(4, '0')}`, ...p }));
   const bank = {
-    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v1', firstDay: FIRST_MONDAY,
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v2', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
   Fables.assertBank(bank);

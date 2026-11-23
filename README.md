@@ -14,7 +14,7 @@ Every puzzle covers one of six concepts (variables, conditionals, loops, functio
 
 ## Preview
 
-In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the first bank covers 2026-11-23 through 2026-12-20.
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the bank covers 2026-11-23 through 2027-02-14.
 
 ## How the puzzles are made and checked
 
@@ -23,9 +23,9 @@ Puzzles come from templates in `tools/templates.js`, each a small piece of Pytho
 - **Every answer comes from running the code**, in Python, by `tools/runner.py`. Nothing in the bank is typed by hand. A trace puzzle is kept only if it has four different printed outputs; a bug puzzle only if the bug really changes what is printed and the fix runs cleanly; a judge puzzle only if exactly the marked candidate behaves like a reference implementation on its tests. A draw that fails is retried with new values.
 - **Difficulty** is scored from the code's structure: lines, concepts combined, nesting depth, the distance between the bug and where its symptom shows, the puzzle type and the template's level. Sunday capstones add the number of concepts they combine.
 - **Weeks** follow themes (variables and conditionals; loops and lists; functions and lists; functions, conditionals and loops). Each week climbs from Monday to Saturday and ends with a Sunday capstone where several concepts interact and the bug hides in the seams. No template repeats in the daily track.
-- **The first bank** is four weeks of daily puzzles (28) and 60 unlimited ones across all concepts and three levels.
+- **The bank** has twelve weeks of daily puzzles (84, through 2027-02-14) and 90 unlimited ones across all concepts and three levels. The first four weeks and first 60 unlimited (edition 1) are pinned by `test/fixtures/bank-v1.json`: extending the bank must leave every published puzzle, its ID and its number exactly as they were. Edition 2 added 19 templates; in the daily track a template returns only after four weeks, with new values, and no two daily puzzles are alike.
 
-To add puzzles, add a template and rebuild. Existing puzzles keep their IDs and numbers only if they are not regenerated, so extend the bank rather than rebuilding it once the game is live.
+To add puzzles: add templates with the next `edition` number, add weeks to `WEEKS` (and Unlimited slots to a new block appended after the last), rebuild, and pin the old bank in a new fixture. Earlier weeks draw only on their own edition's templates, so they stay identical.
 
 ## Publishing
 
