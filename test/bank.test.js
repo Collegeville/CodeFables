@@ -18,8 +18,8 @@ test('the committed bank is exactly what the builder makes', () => {
 
 test('the bank passes the core checks: IDs, serials, Sunday capstones, the weekly climb', () => {
   assert.deepEqual(Fables.validateBank(committed), { ok: true, errors: [] });
-  assert.equal(committed.daily.length, 84); // 12 weeks, 2026-11-23 to 2027-02-14
-  assert.equal(committed.unlimited.length, 90);
+  assert.equal(committed.daily.length, 98); // 14 weeks, 2026-11-23 to 2027-02-28
+  assert.equal(committed.unlimited.length, 102);
 });
 
 // The first edition is published: players have records, streaks and links against it. Extending
@@ -28,10 +28,20 @@ test('extending the bank never changes a puzzle that already exists', () => {
   const v1 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v1.json'), 'utf8'));
   assert.deepEqual(committed.daily.slice(0, v1.daily.length), v1.daily);
   assert.deepEqual(committed.unlimited.slice(0, v1.unlimited.length), v1.unlimited);
+  const v2 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v2.json'), 'utf8'));
+  assert.deepEqual(committed.daily.slice(0, v2.daily.length), v2.daily);
+  assert.deepEqual(committed.unlimited.slice(0, v2.unlimited.length), v2.unlimited);
+});
+
+test('a follow-up day judges three versions, then shows what is wrong with one', () => {
+  const days = committed.daily.filter((d) => d.parts);
+  assert.equal(days.length, 14);
+  for (const d of days) assert.deepEqual(d.parts.map((p) => p.type), d.capstone ? ['pick', 'probe', 'probe'] : ['pick', 'probe'], d.id);
+  for (const p of [...days.flatMap((d) => d.parts), ...committed.unlimited].filter((q) => q.type === 'probe')) assert.equal(new Set(p.choices).size, 4, p.id);
 });
 
 test('every puzzle has a well-formed answer, explanation and moral', () => {
-  for (const p of [...committed.daily, ...committed.unlimited]) {
+  for (const p of [...committed.daily.flatMap((d) => d.parts ?? [d]), ...committed.unlimited]) {
     const where = p.id;
     assert.ok(p.explanation && p.moral && p.title, `${where} is missing text`);
     if (p.type === 'trace') {
@@ -52,11 +62,11 @@ test('a template comes back in the daily track only after four weeks, and every 
     if (!p.capstone && lastWeek.has(p.template)) assert.ok(week - lastWeek.get(p.template) > 4, `${p.id}: ${p.template} repeats too soon`);
     lastWeek.set(p.template, week);
   });
-  const fingerprints = committed.daily.map((p) => JSON.stringify([p.code, p.lines, p.choices]));
+  const fingerprints = committed.daily.flatMap((d) => d.parts ?? [d]).map((p) => JSON.stringify([p.code, p.lines, p.choices]));
   assert.equal(new Set(fingerprints).size, fingerprints.length, 'two daily puzzles are identical');
   const concepts = new Set(committed.daily.map((p) => p.concept));
   for (const c of ['variables', 'conditionals', 'loops', 'functions', 'lists', 'judge']) assert.ok(concepts.has(c), c);
-  assert.deepEqual(new Set(committed.daily.map((p) => p.type)), new Set(['trace', 'bug', 'pick']));
+  assert.deepEqual(new Set(committed.daily.flatMap((d) => d.parts ?? [d]).map((p) => p.type)), new Set(['trace', 'bug', 'pick', 'probe']));
 });
 
 test('the published site holds only daily puzzles through today', () => {

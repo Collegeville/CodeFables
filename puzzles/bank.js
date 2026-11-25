@@ -2,7 +2,7 @@
 window.CODEFABLES_BANK = {
  "game": "CodeFables",
  "seed": "codefables-v1",
- "generator": "build-bank.js v2",
+ "generator": "build-bank.js v3",
  "firstDay": "2026-11-23",
  "daily": [
   {
@@ -2603,6 +2603,772 @@ window.CODEFABLES_BANK = {
    "capstone": true,
    "date": "2027-02-14",
    "serial": 84
+  },
+  {
+   "id": "cf-d-0085",
+   "concept": "judge",
+   "template": "fu-last-word",
+   "capstone": false,
+   "difficulty": 3.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 1,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0085a",
+     "template": "fu-last-word",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Try the line with a space at the end.",
+     "type": "pick",
+     "title": "last_word(text) returns the last word of a line. Tap the version that is correct.",
+     "choices": [
+      "def last_word(text):\n    return text.split()[-1]",
+      "def last_word(text):\n    words = text.split()\n    return words[1]",
+      "def last_word(text):\n    return text.split(\" \")[-1]"
+     ],
+     "answer": 0,
+     "explanation": "A is correct. B always takes the second word. C splits at every single space, so a space at the end leaves an empty last word.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0085b",
+     "template": "fu-last-word",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Try the line with a space at the end.",
+     "type": "probe",
+     "title": "last_word(text) returns the last word of a line. This version is wrong. Which call shows it?",
+     "code": "def last_word(text):\n    return text.split(\" \")[-1]",
+     "choices": [
+      "last_word(\"x y\")",
+      "last_word(\"one two three\")",
+      "last_word(\"a b\")",
+      "last_word(\"go now \")"
+     ],
+     "answer": 3,
+     "explanation": "It splits at every single space, so a space at the end leaves an empty last word. last_word(\"go now \") gives '' and should give 'now'. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-15",
+   "serial": 85
+  },
+  {
+   "id": "cf-d-0086",
+   "concept": "judge",
+   "template": "fu-sum-digits",
+   "capstone": false,
+   "difficulty": 3.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 1,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0086a",
+     "template": "fu-sum-digits",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Ten is the number that tests a ten.",
+     "type": "pick",
+     "title": "sum_digits(n) adds up the digits of a whole number, 0 or more. Tap the version that is correct.",
+     "choices": [
+      "def sum_digits(n):\n    total = 0\n    while n > 10:\n        total += n % 10\n        n = n // 10\n    return total + n",
+      "def sum_digits(n):\n    return sum(int(d) for d in str(n))",
+      "def sum_digits(n):\n    return n % 10 + n // 10"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A stops too early when 10 is left. C handles only two digits.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0086b",
+     "template": "fu-sum-digits",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Ten is the number that tests a ten.",
+     "type": "probe",
+     "title": "sum_digits(n) adds up the digits of a whole number, 0 or more. This version is wrong. Which call shows it?",
+     "code": "def sum_digits(n):\n    total = 0\n    while n > 10:\n        total += n % 10\n        n = n // 10\n    return total + n",
+     "choices": [
+      "sum_digits(7)",
+      "sum_digits(45)",
+      "sum_digits(345)",
+      "sum_digits(10)"
+     ],
+     "answer": 3,
+     "explanation": "It stops too early when 10 is left. sum_digits(10) gives 10 and should give 1. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-16",
+   "serial": 86
+  },
+  {
+   "id": "cf-d-0087",
+   "concept": "judge",
+   "template": "fu-count-between",
+   "capstone": false,
+   "difficulty": 5.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0087a",
+     "template": "fu-count-between",
+     "concept": "judge",
+     "level": 2,
+     "moral": "“Both included” deserves a test at each end.",
+     "type": "pick",
+     "title": "count_between(nums, lo, hi) counts the numbers from lo to hi, both included. Tap the version that is correct.",
+     "choices": [
+      "def count_between(nums, lo, hi):\n    return sum(1 for n in nums if lo <= n < hi)",
+      "def count_between(nums, lo, hi):\n    return sum(1 for n in nums if lo <= n <= hi)",
+      "def count_between(nums, lo, hi):\n    return sum(1 for n in nums if lo < n <= hi)"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A leaves out hi itself. C leaves out lo itself.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0087b",
+     "template": "fu-count-between",
+     "concept": "judge",
+     "level": 2,
+     "moral": "“Both included” deserves a test at each end.",
+     "type": "probe",
+     "title": "count_between(nums, lo, hi) counts the numbers from lo to hi, both included. This version is wrong. Which call shows it?",
+     "code": "def count_between(nums, lo, hi):\n    return sum(1 for n in nums if lo <= n < hi)",
+     "choices": [
+      "count_between([9], 1, 9)",
+      "count_between([5], 1, 9)",
+      "count_between([1], 1, 9)",
+      "count_between([0, 12], 1, 9)"
+     ],
+     "answer": 0,
+     "explanation": "It leaves out hi itself. count_between([9], 1, 9) gives 0 and should give 1. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-17",
+   "serial": 87
+  },
+  {
+   "id": "cf-d-0088",
+   "concept": "judge",
+   "template": "fu-remove-all",
+   "capstone": false,
+   "difficulty": 5.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0088a",
+     "template": "fu-remove-all",
+     "concept": "judge",
+     "level": 2,
+     "moral": "One is easy; try two.",
+     "type": "pick",
+     "title": "without(items, x) returns the items with every x removed. Tap the version that is correct.",
+     "choices": [
+      "def without(items, x):\n    return [i for i in items if i != x]",
+      "def without(items, x):\n    out = list(items)\n    if x in out:\n        out.remove(x)\n    return out",
+      "def without(items, x):\n    out = list(items)\n    while out and out[-1] == x:\n        out.pop()\n    return out"
+     ],
+     "answer": 0,
+     "explanation": "A is correct. B removes only the first one. C removes x only at the end.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0088b",
+     "template": "fu-remove-all",
+     "concept": "judge",
+     "level": 2,
+     "moral": "One is easy; try two.",
+     "type": "probe",
+     "title": "without(items, x) returns the items with every x removed. This version is wrong. Which call shows it?",
+     "code": "def without(items, x):\n    out = list(items)\n    while out and out[-1] == x:\n        out.pop()\n    return out",
+     "choices": [
+      "without([1], 5)",
+      "without([2, 1], 2)",
+      "without([2, 2], 2)",
+      "without([1, 2], 2)"
+     ],
+     "answer": 1,
+     "explanation": "It removes x only at the end. without([2, 1], 2) gives [2, 1] and should give [1]. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-18",
+   "serial": 88
+  },
+  {
+   "id": "cf-d-0089",
+   "concept": "judge",
+   "template": "fu-merge-counts",
+   "capstone": false,
+   "difficulty": 5.6,
+   "difficultyInputs": {
+    "lines": 6,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0089a",
+     "template": "fu-merge-counts",
+     "concept": "judge",
+     "level": 2,
+     "moral": "In one, in the other, in both: three cases.",
+     "type": "pick",
+     "title": "merge_counts(a, b) adds two dictionaries of counts together, without changing either. Tap the version that is correct.",
+     "choices": [
+      "def merge_counts(a, b):\n    out = dict(a)\n    out.update(b)\n    return out",
+      "def merge_counts(a, b):\n    out = dict(a)\n    for k in b:\n        out[k] = out.get(k, 0) + b[k]\n    return out",
+      "def merge_counts(a, b):\n    out = {}\n    for k in a:\n        out[k] = a[k] + b.get(k, 0)\n    return out"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A replaces a count instead of adding to it. C misses names that are only in b.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0089b",
+     "template": "fu-merge-counts",
+     "concept": "judge",
+     "level": 2,
+     "moral": "In one, in the other, in both: three cases.",
+     "type": "probe",
+     "title": "merge_counts(a, b) adds two dictionaries of counts together, without changing either. This version is wrong. Which call shows it?",
+     "code": "def merge_counts(a, b):\n    out = dict(a)\n    out.update(b)\n    return out",
+     "choices": [
+      "merge_counts({\"x\": 1}, {})",
+      "merge_counts({}, {\"y\": 3})",
+      "merge_counts({}, {})",
+      "merge_counts({\"x\": 1}, {\"x\": 2})"
+     ],
+     "answer": 3,
+     "explanation": "It replaces a count instead of adding to it. merge_counts({\"x\": 1}, {\"x\": 2}) gives {'x': 2} and should give {'x': 3}. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-19",
+   "serial": 89
+  },
+  {
+   "id": "cf-d-0090",
+   "concept": "judge",
+   "template": "fu-chunks",
+   "capstone": false,
+   "difficulty": 7.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 3,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0090a",
+     "template": "fu-chunks",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Odd, even, empty, long.",
+     "type": "pick",
+     "title": "pairs(items) groups the items in twos; a last one left over stands alone. Tap the version that is correct.",
+     "choices": [
+      "def pairs(items):\n    return [items[i:i + 2] for i in range(0, min(len(items), 4), 2)]",
+      "def pairs(items):\n    return [items[i:i + 2] for i in range(0, len(items), 2)]",
+      "def pairs(items):\n    return [items[i:i + 2] for i in range(0, len(items) - 1, 2)]"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A stops after two groups. C loses the last one when the count is odd.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0090b",
+     "template": "fu-chunks",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Odd, even, empty, long.",
+     "type": "probe",
+     "title": "pairs(items) groups the items in twos; a last one left over stands alone. This version is wrong. Which call shows it?",
+     "code": "def pairs(items):\n    return [items[i:i + 2] for i in range(0, min(len(items), 4), 2)]",
+     "choices": [
+      "pairs([1, 2, 3])",
+      "pairs([1, 2])",
+      "pairs([1, 2, 3, 4, 5, 6])",
+      "pairs([])"
+     ],
+     "answer": 2,
+     "explanation": "It stops after two groups. pairs([1, 2, 3, 4, 5, 6]) gives [[1, 2], [3, 4]] and should give [[1, 2], [3, 4], [5, 6]]. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-20",
+   "serial": 90
+  },
+  {
+   "id": "cf-d-0091",
+   "concept": "judge",
+   "template": "fu-flatten",
+   "capstone": true,
+   "difficulty": 12,
+   "difficultyInputs": {
+    "lines": 6,
+    "level": 3,
+    "questions": 3
+   },
+   "parts": [
+    {
+     "id": "cf-d-0091a",
+     "template": "fu-flatten",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Two rows and two items: the smallest case with both.",
+     "type": "pick",
+     "title": "flatten(rows) joins a list of lists into one list, without changing it. Tap the version that is correct.",
+     "choices": [
+      "def flatten(rows):\n    out = []\n    for row in rows:\n        out = row + out\n    return out",
+      "def flatten(rows):\n    out = []\n    for row in rows:\n        out.append(row[0])\n    return out",
+      "def flatten(rows):\n    out = []\n    for row in rows:\n        out.extend(row)\n    return out"
+     ],
+     "answer": 2,
+     "explanation": "C is correct. A puts the lists in reverse order. B takes only the first item of each list.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0091b",
+     "template": "fu-flatten",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Two rows and two items: the smallest case with both.",
+     "type": "probe",
+     "title": "flatten(rows) joins a list of lists into one list, without changing it. This version is wrong. Which call shows it?",
+     "code": "def flatten(rows):\n    out = []\n    for row in rows:\n        out.append(row[0])\n    return out",
+     "choices": [
+      "flatten([])",
+      "flatten([[1]])",
+      "flatten([[1], [2]])",
+      "flatten([[1, 2]])"
+     ],
+     "answer": 3,
+     "explanation": "It takes only the first item of each list. flatten([[1, 2]]) gives [1] and should give [1, 2]. The other calls come out right.",
+     "label": "Show it"
+    },
+    {
+     "id": "cf-d-0091c",
+     "template": "fu-flatten",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Two rows and two items: the smallest case with both.",
+     "type": "probe",
+     "title": "flatten(rows) joins a list of lists into one list, without changing it. This version is wrong. Which call shows it?",
+     "code": "def flatten(rows):\n    out = []\n    for row in rows:\n        out = row + out\n    return out",
+     "choices": [
+      "flatten([[1, 2]])",
+      "flatten([[1]])",
+      "flatten([])",
+      "flatten([[1], [2]])"
+     ],
+     "answer": 3,
+     "explanation": "It puts the lists in reverse order. flatten([[1], [2]]) gives [2, 1] and should give [1, 2]. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-21",
+   "serial": 91
+  },
+  {
+   "id": "cf-d-0092",
+   "concept": "judge",
+   "template": "fu-double-evens",
+   "capstone": false,
+   "difficulty": 3.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 1,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0092a",
+     "template": "fu-double-evens",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Mixed input shows what a filter throws away.",
+     "type": "pick",
+     "title": "double_evens(nums) returns a new list with the even numbers doubled and the others left alone. Tap the version that is correct.",
+     "choices": [
+      "def double_evens(nums):\n    return [n * 2 if n % 2 == 0 and n else n or 1 for n in nums]",
+      "def double_evens(nums):\n    return [n * 2 for n in nums if n % 2 == 0]",
+      "def double_evens(nums):\n    return [n * 2 if n % 2 == 0 else n for n in nums]"
+     ],
+     "answer": 2,
+     "explanation": "C is correct. A turns 0 into 1. B drops the odd numbers.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0092b",
+     "template": "fu-double-evens",
+     "concept": "judge",
+     "level": 1,
+     "moral": "Mixed input shows what a filter throws away.",
+     "type": "probe",
+     "title": "double_evens(nums) returns a new list with the even numbers doubled and the others left alone. This version is wrong. Which call shows it?",
+     "code": "def double_evens(nums):\n    return [n * 2 if n % 2 == 0 and n else n or 1 for n in nums]",
+     "choices": [
+      "double_evens([2, 3])",
+      "double_evens([2, 4])",
+      "double_evens([6])",
+      "double_evens([0])"
+     ],
+     "answer": 3,
+     "explanation": "It turns 0 into 1. double_evens([0]) gives [1] and should give [0]. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-22",
+   "serial": 92
+  },
+  {
+   "id": "cf-d-0093",
+   "concept": "judge",
+   "template": "fu-initials",
+   "capstone": false,
+   "difficulty": 5.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0093a",
+     "template": "fu-initials",
+     "concept": "judge",
+     "level": 2,
+     "moral": "Test names that are not shaped like the example.",
+     "type": "pick",
+     "title": "initials(name) returns the first letter of each part of a name, in capitals. Tap the version that is correct.",
+     "choices": [
+      "def initials(name):\n    return \"\".join(p[0] for p in name.split()).upper()",
+      "def initials(name):\n    parts = name.split()\n    return (parts[0][0] + parts[1][0]).upper()",
+      "def initials(name):\n    return \"\".join(p[0] for p in name.split())"
+     ],
+     "answer": 0,
+     "explanation": "A is correct. B uses only the first two parts. C never makes the letters capital.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0093b",
+     "template": "fu-initials",
+     "concept": "judge",
+     "level": 2,
+     "moral": "Test names that are not shaped like the example.",
+     "type": "probe",
+     "title": "initials(name) returns the first letter of each part of a name, in capitals. This version is wrong. Which call shows it?",
+     "code": "def initials(name):\n    return \"\".join(p[0] for p in name.split())",
+     "choices": [
+      "initials(\"Ada Byron\")",
+      "initials(\"Ada King Byron\")",
+      "initials(\"Bo Li\")",
+      "initials(\"ada Byron\")"
+     ],
+     "answer": 3,
+     "explanation": "It never makes the letters capital. initials(\"ada Byron\") gives 'aB' and should give 'AB'. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-23",
+   "serial": 93
+  },
+  {
+   "id": "cf-d-0094",
+   "concept": "judge",
+   "template": "fu-is-sorted",
+   "capstone": false,
+   "difficulty": 5.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0094a",
+     "template": "fu-is-sorted",
+     "concept": "judge",
+     "level": 2,
+     "moral": "Check the middle, and check the ties.",
+     "type": "pick",
+     "title": "is_sorted(nums) says whether the numbers never go down. Tap the version that is correct.",
+     "choices": [
+      "def is_sorted(nums):\n    return all(nums[i] < nums[i + 1] for i in range(len(nums) - 1))",
+      "def is_sorted(nums):\n    return all(nums[i] <= nums[i + 1] for i in range(len(nums) - 1))",
+      "def is_sorted(nums):\n    return len(nums) < 2 or nums[0] <= nums[-1]"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A rejects equal neighbors. C looks only at the two ends.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0094b",
+     "template": "fu-is-sorted",
+     "concept": "judge",
+     "level": 2,
+     "moral": "Check the middle, and check the ties.",
+     "type": "probe",
+     "title": "is_sorted(nums) says whether the numbers never go down. This version is wrong. Which call shows it?",
+     "code": "def is_sorted(nums):\n    return len(nums) < 2 or nums[0] <= nums[-1]",
+     "choices": [
+      "is_sorted([1, 2, 3])",
+      "is_sorted([1, 9, 2])",
+      "is_sorted([3, 1])",
+      "is_sorted([1, 1, 2])"
+     ],
+     "answer": 1,
+     "explanation": "It looks only at the two ends. is_sorted([1, 9, 2]) gives True and should give False. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-24",
+   "serial": 94
+  },
+  {
+   "id": "cf-d-0095",
+   "concept": "judge",
+   "template": "fu-title",
+   "capstone": false,
+   "difficulty": 5.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 2,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0095a",
+     "template": "fu-title",
+     "concept": "judge",
+     "level": 2,
+     "moral": "In it and at the end of it are different questions.",
+     "type": "pick",
+     "title": "shout(text) adds an exclamation mark, unless one is already at the end. Tap the version that is correct.",
+     "choices": [
+      "def shout(text):\n    return text if \"!\" in text else text + \"!\"",
+      "def shout(text):\n    return text + \"!\"",
+      "def shout(text):\n    return text if text.endswith(\"!\") else text + \"!\""
+     ],
+     "answer": 2,
+     "explanation": "C is correct. A is satisfied by a mark anywhere. B adds a second mark.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0095b",
+     "template": "fu-title",
+     "concept": "judge",
+     "level": 2,
+     "moral": "In it and at the end of it are different questions.",
+     "type": "probe",
+     "title": "shout(text) adds an exclamation mark, unless one is already at the end. This version is wrong. Which call shows it?",
+     "code": "def shout(text):\n    return text if \"!\" in text else text + \"!\"",
+     "choices": [
+      "shout(\"\")",
+      "shout(\"stop!\")",
+      "shout(\"go\")",
+      "shout(\"oh! no\")"
+     ],
+     "answer": 3,
+     "explanation": "It is satisfied by a mark anywhere. shout(\"oh! no\") gives 'oh! no' and should give 'oh! no!'. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-25",
+   "serial": 95
+  },
+  {
+   "id": "cf-d-0096",
+   "concept": "judge",
+   "template": "fu-leap",
+   "capstone": false,
+   "difficulty": 7.3,
+   "difficultyInputs": {
+    "lines": 3,
+    "level": 3,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0096a",
+     "template": "fu-leap",
+     "concept": "judge",
+     "level": 3,
+     "moral": "An exception to an exception needs its own test.",
+     "type": "pick",
+     "title": "is_leap(year) says whether a year is a leap year: every 4th year, but of the years ending in 00 only every 4th. Tap the version that is correct.",
+     "choices": [
+      "def is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+      "def is_leap(year):\n    return year % 4 == 0 and year % 100 != 0",
+      "def is_leap(year):\n    return year % 4 == 0"
+     ],
+     "answer": 0,
+     "explanation": "A is correct. B says no to every year that ends in 00. C says yes to every year that ends in 00.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0096b",
+     "template": "fu-leap",
+     "concept": "judge",
+     "level": 3,
+     "moral": "An exception to an exception needs its own test.",
+     "type": "probe",
+     "title": "is_leap(year) says whether a year is a leap year: every 4th year, but of the years ending in 00 only every 4th. This version is wrong. Which call shows it?",
+     "code": "def is_leap(year):\n    return year % 4 == 0",
+     "choices": [
+      "is_leap(2024)",
+      "is_leap(2000)",
+      "is_leap(1900)",
+      "is_leap(2023)"
+     ],
+     "answer": 2,
+     "explanation": "It says yes to every year that ends in 00. is_leap(1900) gives True and should give False. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-26",
+   "serial": 96
+  },
+  {
+   "id": "cf-d-0097",
+   "concept": "judge",
+   "template": "fu-running-max",
+   "capstone": false,
+   "difficulty": 7.6,
+   "difficultyInputs": {
+    "lines": 6,
+    "level": 3,
+    "questions": 2
+   },
+   "parts": [
+    {
+     "id": "cf-d-0097a",
+     "template": "fu-running-max",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Start from the data, not from zero.",
+     "type": "pick",
+     "title": "running_max(nums) returns, for each place, the largest number so far. Tap the version that is correct.",
+     "choices": [
+      "def running_max(nums):\n    return [max(nums[max(0, i - 1):i + 1]) for i in range(len(nums))]",
+      "def running_max(nums):\n    out = []\n    best = 0\n    for n in nums:\n        best = max(best, n)\n        out.append(best)\n    return out",
+      "def running_max(nums):\n    out = []\n    for n in nums:\n        out.append(n if not out or n > out[-1] else out[-1])\n    return out"
+     ],
+     "answer": 2,
+     "explanation": "C is correct. A looks back only one place. B starts from 0, so negative numbers never count.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0097b",
+     "template": "fu-running-max",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Start from the data, not from zero.",
+     "type": "probe",
+     "title": "running_max(nums) returns, for each place, the largest number so far. This version is wrong. Which call shows it?",
+     "code": "def running_max(nums):\n    out = []\n    best = 0\n    for n in nums:\n        best = max(best, n)\n        out.append(best)\n    return out",
+     "choices": [
+      "running_max([-4, -2])",
+      "running_max([7])",
+      "running_max([1, 3, 2])",
+      "running_max([5, 1, 2])"
+     ],
+     "answer": 0,
+     "explanation": "It starts from 0, so negative numbers never count. running_max([-4, -2]) gives [0, 0] and should give [-4, -2]. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-27",
+   "serial": 97
+  },
+  {
+   "id": "cf-d-0098",
+   "concept": "judge",
+   "template": "fu-longest",
+   "capstone": true,
+   "difficulty": 12,
+   "difficultyInputs": {
+    "lines": 7,
+    "level": 3,
+    "questions": 3
+   },
+   "parts": [
+    {
+     "id": "cf-d-0098a",
+     "template": "fu-longest",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Ties and first places hide bugs.",
+     "type": "pick",
+     "title": "longest(words) returns the longest word; of words equally long, the first. Tap the version that is correct.",
+     "choices": [
+      "def longest(words):\n    best = words[0]\n    for w in words:\n        if len(w) >= len(best):\n            best = w\n    return best",
+      "def longest(words):\n    best = words[0]\n    for w in words:\n        if len(w) > len(best):\n            best = w\n    return best",
+      "def longest(words):\n    best = \"\"\n    for w in words[1:]:\n        if len(w) > len(best):\n            best = w\n    return best if len(words) > 1 else words[0]"
+     ],
+     "answer": 1,
+     "explanation": "B is correct. A gives the last of equally long words. C never looks at the first word.",
+     "label": "Pick"
+    },
+    {
+     "id": "cf-d-0098b",
+     "template": "fu-longest",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Ties and first places hide bugs.",
+     "type": "probe",
+     "title": "longest(words) returns the longest word; of words equally long, the first. This version is wrong. Which call shows it?",
+     "code": "def longest(words):\n    best = words[0]\n    for w in words:\n        if len(w) >= len(best):\n            best = w\n    return best",
+     "choices": [
+      "longest([\"tall\", \"bb\", \"c\"])",
+      "longest([\"a\", \"bb\"])",
+      "longest([\"one\"])",
+      "longest([\"a\", \"it\", \"is\"])"
+     ],
+     "answer": 3,
+     "explanation": "It gives the last of equally long words. longest([\"a\", \"it\", \"is\"]) gives 'is' and should give 'it'. The other calls come out right.",
+     "label": "Show it"
+    },
+    {
+     "id": "cf-d-0098c",
+     "template": "fu-longest",
+     "concept": "judge",
+     "level": 3,
+     "moral": "Ties and first places hide bugs.",
+     "type": "probe",
+     "title": "longest(words) returns the longest word; of words equally long, the first. This version is wrong. Which call shows it?",
+     "code": "def longest(words):\n    best = \"\"\n    for w in words[1:]:\n        if len(w) > len(best):\n            best = w\n    return best if len(words) > 1 else words[0]",
+     "choices": [
+      "longest([\"a\", \"bb\"])",
+      "longest([\"one\"])",
+      "longest([\"tall\", \"bb\", \"c\"])",
+      "longest([\"a\", \"it\", \"is\"])"
+     ],
+     "answer": 2,
+     "explanation": "It never looks at the first word. longest([\"tall\", \"bb\", \"c\"]) gives 'bb' and should give 'tall'. The other calls come out right.",
+     "label": "Show it"
+    }
+   ],
+   "date": "2027-02-28",
+   "serial": 98
   }
  ],
  "unlimited": [
@@ -5186,6 +5952,282 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 3.6,
    "serial": 90
+  },
+  {
+   "id": "cf-u-0091",
+   "template": "fu-last-word",
+   "concept": "judge",
+   "level": 1,
+   "moral": "Try the line with a space at the end.",
+   "type": "probe",
+   "title": "last_word(text) returns the last word of a line. This version is wrong. Which call shows it?",
+   "code": "def last_word(text):\n    words = text.split()\n    return words[1]",
+   "choices": [
+    "last_word(\"a b\")",
+    "last_word(\"x y\")",
+    "last_word(\"go now \")",
+    "last_word(\"one two three\")"
+   ],
+   "answer": 3,
+   "explanation": "It always takes the second word. last_word(\"one two three\") gives 'two' and should give 'three'. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 1
+   },
+   "difficulty": 1,
+   "serial": 91
+  },
+  {
+   "id": "cf-u-0092",
+   "template": "fu-sum-digits",
+   "concept": "judge",
+   "level": 1,
+   "moral": "Ten is the number that tests a ten.",
+   "type": "probe",
+   "title": "sum_digits(n) adds up the digits of a whole number, 0 or more. This version is wrong. Which call shows it?",
+   "code": "def sum_digits(n):\n    return n % 10 + n // 10",
+   "choices": [
+    "sum_digits(10)",
+    "sum_digits(45)",
+    "sum_digits(345)",
+    "sum_digits(7)"
+   ],
+   "answer": 2,
+   "explanation": "It handles only two digits. sum_digits(345) gives 39 and should give 12. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 1
+   },
+   "difficulty": 1,
+   "serial": 92
+  },
+  {
+   "id": "cf-u-0093",
+   "template": "fu-count-between",
+   "concept": "judge",
+   "level": 2,
+   "moral": "“Both included” deserves a test at each end.",
+   "type": "probe",
+   "title": "count_between(nums, lo, hi) counts the numbers from lo to hi, both included. This version is wrong. Which call shows it?",
+   "code": "def count_between(nums, lo, hi):\n    return sum(1 for n in nums if lo < n <= hi)",
+   "choices": [
+    "count_between([9], 1, 9)",
+    "count_between([1], 1, 9)",
+    "count_between([0, 12], 1, 9)",
+    "count_between([5], 1, 9)"
+   ],
+   "answer": 1,
+   "explanation": "It leaves out lo itself. count_between([1], 1, 9) gives 0 and should give 1. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 93
+  },
+  {
+   "id": "cf-u-0094",
+   "template": "fu-remove-all",
+   "concept": "judge",
+   "level": 2,
+   "moral": "One is easy; try two.",
+   "type": "probe",
+   "title": "without(items, x) returns the items with every x removed. This version is wrong. Which call shows it?",
+   "code": "def without(items, x):\n    out = list(items)\n    if x in out:\n        out.remove(x)\n    return out",
+   "choices": [
+    "without([1], 5)",
+    "without([2, 2], 2)",
+    "without([2, 1], 2)",
+    "without([1, 2], 2)"
+   ],
+   "answer": 1,
+   "explanation": "It removes only the first one. without([2, 2], 2) gives [2] and should give []. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 94
+  },
+  {
+   "id": "cf-u-0095",
+   "template": "fu-merge-counts",
+   "concept": "judge",
+   "level": 2,
+   "moral": "In one, in the other, in both: three cases.",
+   "type": "probe",
+   "title": "merge_counts(a, b) adds two dictionaries of counts together, without changing either. This version is wrong. Which call shows it?",
+   "code": "def merge_counts(a, b):\n    out = {}\n    for k in a:\n        out[k] = a[k] + b.get(k, 0)\n    return out",
+   "choices": [
+    "merge_counts({\"x\": 1}, {})",
+    "merge_counts({}, {})",
+    "merge_counts({}, {\"y\": 3})",
+    "merge_counts({\"x\": 1}, {\"x\": 2})"
+   ],
+   "answer": 2,
+   "explanation": "It misses names that are only in b. merge_counts({}, {\"y\": 3}) gives {} and should give {'y': 3}. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 95
+  },
+  {
+   "id": "cf-u-0096",
+   "template": "fu-chunks",
+   "concept": "judge",
+   "level": 3,
+   "moral": "Odd, even, empty, long.",
+   "type": "probe",
+   "title": "pairs(items) groups the items in twos; a last one left over stands alone. This version is wrong. Which call shows it?",
+   "code": "def pairs(items):\n    return [items[i:i + 2] for i in range(0, len(items) - 1, 2)]",
+   "choices": [
+    "pairs([1, 2])",
+    "pairs([1, 2, 3, 4, 5, 6])",
+    "pairs([])",
+    "pairs([1, 2, 3])"
+   ],
+   "answer": 3,
+   "explanation": "It loses the last one when the count is odd. pairs([1, 2, 3]) gives [[1, 2]] and should give [[1, 2], [3]]. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 3
+   },
+   "difficulty": 3,
+   "serial": 96
+  },
+  {
+   "id": "cf-u-0097",
+   "template": "fu-double-evens",
+   "concept": "judge",
+   "level": 1,
+   "moral": "Mixed input shows what a filter throws away.",
+   "type": "probe",
+   "title": "double_evens(nums) returns a new list with the even numbers doubled and the others left alone. This version is wrong. Which call shows it?",
+   "code": "def double_evens(nums):\n    return [n * 2 for n in nums if n % 2 == 0]",
+   "choices": [
+    "double_evens([6])",
+    "double_evens([2, 4])",
+    "double_evens([0])",
+    "double_evens([2, 3])"
+   ],
+   "answer": 3,
+   "explanation": "It drops the odd numbers. double_evens([2, 3]) gives [4] and should give [4, 3]. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 1
+   },
+   "difficulty": 1,
+   "serial": 97
+  },
+  {
+   "id": "cf-u-0098",
+   "template": "fu-initials",
+   "concept": "judge",
+   "level": 2,
+   "moral": "Test names that are not shaped like the example.",
+   "type": "probe",
+   "title": "initials(name) returns the first letter of each part of a name, in capitals. This version is wrong. Which call shows it?",
+   "code": "def initials(name):\n    parts = name.split()\n    return (parts[0][0] + parts[1][0]).upper()",
+   "choices": [
+    "initials(\"ada Byron\")",
+    "initials(\"Ada Byron\")",
+    "initials(\"Bo Li\")",
+    "initials(\"Ada King Byron\")"
+   ],
+   "answer": 3,
+   "explanation": "It uses only the first two parts. initials(\"Ada King Byron\") gives 'AK' and should give 'AKB'. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 98
+  },
+  {
+   "id": "cf-u-0099",
+   "template": "fu-is-sorted",
+   "concept": "judge",
+   "level": 2,
+   "moral": "Check the middle, and check the ties.",
+   "type": "probe",
+   "title": "is_sorted(nums) says whether the numbers never go down. This version is wrong. Which call shows it?",
+   "code": "def is_sorted(nums):\n    return all(nums[i] < nums[i + 1] for i in range(len(nums) - 1))",
+   "choices": [
+    "is_sorted([3, 1])",
+    "is_sorted([1, 2, 3])",
+    "is_sorted([1, 9, 2])",
+    "is_sorted([1, 1, 2])"
+   ],
+   "answer": 3,
+   "explanation": "It rejects equal neighbors. is_sorted([1, 1, 2]) gives False and should give True. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 99
+  },
+  {
+   "id": "cf-u-0100",
+   "template": "fu-title",
+   "concept": "judge",
+   "level": 2,
+   "moral": "In it and at the end of it are different questions.",
+   "type": "probe",
+   "title": "shout(text) adds an exclamation mark, unless one is already at the end. This version is wrong. Which call shows it?",
+   "code": "def shout(text):\n    return text + \"!\"",
+   "choices": [
+    "shout(\"go\")",
+    "shout(\"stop!\")",
+    "shout(\"\")",
+    "shout(\"oh! no\")"
+   ],
+   "answer": 1,
+   "explanation": "It adds a second mark. shout(\"stop!\") gives 'stop!!' and should give 'stop!'. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 2
+   },
+   "difficulty": 2,
+   "serial": 100
+  },
+  {
+   "id": "cf-u-0101",
+   "template": "fu-leap",
+   "concept": "judge",
+   "level": 3,
+   "moral": "An exception to an exception needs its own test.",
+   "type": "probe",
+   "title": "is_leap(year) says whether a year is a leap year: every 4th year, but of the years ending in 00 only every 4th. This version is wrong. Which call shows it?",
+   "code": "def is_leap(year):\n    return year % 4 == 0 and year % 100 != 0",
+   "choices": [
+    "is_leap(2024)",
+    "is_leap(2023)",
+    "is_leap(1900)",
+    "is_leap(2000)"
+   ],
+   "answer": 3,
+   "explanation": "It says no to every year that ends in 00. is_leap(2000) gives False and should give True. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 3
+   },
+   "difficulty": 3,
+   "serial": 101
+  },
+  {
+   "id": "cf-u-0102",
+   "template": "fu-running-max",
+   "concept": "judge",
+   "level": 3,
+   "moral": "Start from the data, not from zero.",
+   "type": "probe",
+   "title": "running_max(nums) returns, for each place, the largest number so far. This version is wrong. Which call shows it?",
+   "code": "def running_max(nums):\n    return [max(nums[max(0, i - 1):i + 1]) for i in range(len(nums))]",
+   "choices": [
+    "running_max([5, 1, 2])",
+    "running_max([7])",
+    "running_max([1, 3, 2])",
+    "running_max([-4, -2])"
+   ],
+   "answer": 0,
+   "explanation": "It looks back only one place. running_max([5, 1, 2]) gives [5, 5, 2] and should give [5, 5, 5]. The other calls come out right.",
+   "difficultyInputs": {
+    "level": 3
+   },
+   "difficulty": 3,
+   "serial": 102
   }
  ]
 };
