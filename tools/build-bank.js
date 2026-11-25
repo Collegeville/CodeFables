@@ -17,6 +17,7 @@ const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const Fables = require('../fables-core/fables.js');
 const { TEMPLATES } = require('./templates.js');
+const FOLLOWUPS = require('./followups.js');
 
 const SEED = 'codefables-v1';
 const FIRST_MONDAY = '2026-11-23';
@@ -190,6 +191,57 @@ function clean(p, capstone) {
   return { ...rest, ...score(p, capstone) };
 }
 
+// ---------- judge the AI with a follow-up (tools/followups.js): edition 3
+const LETTERS = ['A', 'B', 'C'];
+
+function followups(firstWeek) {
+  const jobs = FOLLOWUPS.TASKS.flatMap((t) => [t.right, ...t.wrongs.map(([c]) => c)].flatMap((c, i) => t.calls.map((call, k) => ({ key: `${t.key}:${i}:${k}`, code: `${c}\nprint(repr(${call}))` }))));
+  const res = runAll(jobs);
+  const made = FOLLOWUPS.TASKS.map((t) => {
+    const out = (i, k) => shown(res[`${t.key}:${i}:${k}`]);
+    if (t.calls.some((_, k) => res[`${t.key}:0:${k}`].error)) throw new Error(`${t.key}: the correct version fails`);
+    const bad = t.wrongs.map((_, w) => t.calls.map((__, k) => k).filter((k) => out(w + 1, k) !== out(0, k)));
+    bad.forEach((list, w) => { if (list.length !== 1) throw new Error(`${t.key}: wrong version ${w + 1} differs on ${list.length} calls`); });
+    const r = rng(`${SEED}:${t.key}`);
+    const versions = [t.right, ...t.wrongs.map(([c]) => c)];
+    const order = r.shuffle([0, 1, 2]);
+    const letter = (v) => LETTERS[order.indexOf(v)];
+    const base = { template: t.key, concept: 'judge', level: t.level, moral: t.moral };
+    const pick = {
+      ...base, type: 'pick', title: `${t.title} Tap the version that is correct.`, choices: order.map((v) => versions[v]), answer: order.indexOf(0),
+      explanation: `${letter(0)} is correct. ${order.filter((v) => v).map((v) => `${letter(v)} ${t.wrongs[v - 1][1]}.`).join(' ')}`,
+    };
+    const probe = (w) => {
+      const k = bad[w][0];
+      const calls = rng(`${SEED}:${t.key}:${w}`).shuffle(t.calls.map((_, i) => i));
+      return {
+        ...base, type: 'probe', title: `${t.title} This version is wrong. Which call shows it?`, code: versions[w + 1], choices: calls.map((i) => t.calls[i]), answer: calls.indexOf(k),
+        explanation: `It ${t.wrongs[w][1]}. ${t.calls[k]} gives ${out(w + 1, k)} and should give ${out(0, k)}. The other calls come out right.`,
+      };
+    };
+    const m = res[`${t.key}:0:0`];
+    return { t, pick, probes: [probe(0), probe(1)], lines: m.lines };
+  });
+  const daily = [];
+  const unlimited = [];
+  for (let w = 0; w < FOLLOWUPS.weeks; w++) {
+    // Seven tasks, two weeks: easiest first, the hardest two kept for the Sundays.
+    const sorted = [...made].sort((a, b) => a.t.level - b.t.level || a.lines - b.lines);
+    const sundays = sorted.slice(-FOLLOWUPS.weeks);
+    const rest = sorted.slice(0, -FOLLOWUPS.weeks).filter((_, i) => i % FOLLOWUPS.weeks === w);
+    const days = [...rest.map((x) => ({ x, capstone: false })), { x: sundays[w], capstone: true }].map(({ x, capstone }, i) => {
+      const parts = capstone ? [x.pick, ...x.probes] : [x.pick, x.probes[(w + i) % 2]];
+      if (!capstone) unlimited.push({ ...x.probes[(w + i + 1) % 2], difficultyInputs: { level: x.t.level }, difficulty: x.t.level });
+      const difficultyInputs = { lines: x.lines, level: x.t.level, questions: parts.length };
+      // Harder than any single puzzle of the same level, so a week of these still climbs by level.
+      const difficulty = capstone ? 12 : Fables.difficultyScore(difficultyInputs, { lines: 0.1, level: 2, questions: 0.5 });
+      return { concept: 'judge', template: x.t.key, capstone, difficulty, difficultyInputs, parts: parts.map((p, k) => ({ ...p, label: k === 0 ? 'Pick' : 'Show it' })) };
+    });
+    daily.push(...Fables.planWeek(days, Fables.addDays(FIRST_MONDAY, 7 * (firstWeek + w))));
+  }
+  return { daily, unlimited };
+}
+
 // ---------- the bank
 function build() {
   const plan = rng(`${SEED}:plan`);
@@ -235,9 +287,17 @@ function build() {
   }
   unlimited.push(...realize(slots2).map((p) => clean(p, false)).sort(byConcept));
 
-  const number = (list, prefix) => Fables.assignSerials(list).map((p) => ({ id: `${prefix}-${String(p.serial).padStart(4, '0')}`, ...p }));
+  // Edition 3: judge the AI with a follow-up. Appended, so nothing before it changes.
+  const more = followups(WEEKS.length);
+  daily.push(...more.daily);
+  unlimited.push(...more.unlimited);
+
+  const number = (list, prefix) => Fables.assignSerials(list).map((p) => {
+    const id = `${prefix}-${String(p.serial).padStart(4, '0')}`;
+    return { id, ...p, ...(p.parts && { parts: p.parts.map((q, k) => ({ id: `${id}${'abc'[k]}`, ...q })) }) };
+  });
   const bank = {
-    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v2', firstDay: FIRST_MONDAY,
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v3', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
   Fables.assertBank(bank);
@@ -249,6 +309,6 @@ module.exports = { build, runAll, shown };
 if (require.main === module) {
   const bank = build();
   writeFileSync(join(ROOT, 'puzzles', 'bank.js'), `// Generated by tools/build-bank.js. Do not edit by hand.\nwindow.CODEFABLES_BANK = ${JSON.stringify(bank, null, 1)};\n`);
-  const types = (list) => list.reduce((m, p) => ({ ...m, [p.type]: (m[p.type] ?? 0) + 1 }), {});
+  const types = (list) => list.flatMap((p) => p.parts ?? [p]).reduce((m, p) => ({ ...m, [p.type]: (m[p.type] ?? 0) + 1 }), {});
   console.log(`Wrote ${bank.daily.length} daily ${JSON.stringify(types(bank.daily))} and ${bank.unlimited.length} unlimited ${JSON.stringify(types(bank.unlimited))} puzzles.`);
 }

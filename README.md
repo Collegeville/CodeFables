@@ -25,6 +25,8 @@ Puzzles come from templates in `tools/templates.js`, each a small piece of Pytho
 - **Weeks** follow themes (variables and conditionals; loops and lists; functions and lists; functions, conditionals and loops). Each week climbs from Monday to Saturday and ends with a Sunday capstone where several concepts interact and the bug hides in the seams. No template repeats in the daily track.
 - **The bank** has twelve weeks of daily puzzles (84, through 2027-02-14) and 90 unlimited ones across all concepts and three levels. The first four weeks and first 60 unlimited (edition 1) are pinned by `test/fixtures/bank-v1.json`: extending the bank must leave every published puzzle, its ID and its number exactly as they were. Edition 2 added 19 templates; in the daily track a template returns only after four weeks, with new values, and no two daily puzzles are alike.
 
+- **Edition 3** (`tools/followups.js`) adds two weeks of Judge the AI with a follow-up, and 12 Unlimited ones. Each task has one correct version, two wrong ones and four calls; every version is run on every call, and each wrong one must differ on exactly one. `test/fixtures/bank-v2.json` pins everything before it.
+
 To add puzzles: add templates with the next `edition` number, add weeks to `WEEKS` (and Unlimited slots to a new block appended after the last), rebuild, and pin the old bank in a new fixture. Earlier weeks draw only on their own edition's templates, so they stay identical.
 
 ## Publishing
@@ -40,7 +42,7 @@ The `fables-core` folder is a copy of FablesCore (see `fables-core/VERSION`). Th
 - Python, because it is the most common CS1 language and what students see when AI hands them code.
 - Expected outputs are stored, not computed in the browser (no Pyodide): fast, works offline, and every stored output is verified by running the code when the bank is built.
 - Two tries per puzzle.
-- Judge-the-AI puzzles explain what is wrong with each wrong suggestion after the player answers, rather than asking the player to name it. A second step that asks "what's wrong with B?" could come later.
+- Judge-the-AI puzzles explain what is wrong with each wrong suggestion after the player answers, rather than asking the player to name it. Edition 3 adds a second step for some: given a wrong version, which call shows that it is wrong?
 
 ## Tests
 

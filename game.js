@@ -67,7 +67,21 @@
     })));
   }
 
-  const RENDER = { trace: renderTrace, bug: renderBug, pick: renderPick };
+  // A wrong version, and four calls: which one shows that it is wrong?
+  function renderProbe(puzzle, area, play) {
+    area.append(
+      el('pre', { class: 'cf-code', 'aria-label': 'The wrong version' }, puzzle.code),
+      el('ul', { class: 'cf-options', 'aria-label': 'Four calls' }, puzzle.choices.map((text, i) => {
+        const s = status(i, puzzle, play);
+        return el('li', {}, el('button', {
+          type: 'button', class: `cf-option ${s.className}`, disabled: s.disabled,
+          'aria-label': `Call ${LETTERS[i]}: ${text}${s.suffix}`,
+          onclick: () => play.submit(i),
+        }, el('span', { class: 'cf-letter', 'aria-hidden': 'true' }, LETTERS[i]), el('pre', {}, text)));
+      })));
+  }
+
+  const RENDER = { trace: renderTrace, bug: renderBug, pick: renderPick, probe: renderProbe };
 
   Fables.start({
     game: {
@@ -96,7 +110,7 @@
         <ul>
           <li><strong>Trace it:</strong> predict exactly what the code prints.</li>
           <li><strong>Spot the bug:</strong> the code is meant to do something and doesn't. Tap the line that's wrong.</li>
-          <li><strong>Judge the AI:</strong> three suggestions for the same small task. Tap the one that's correct.</li>
+          <li><strong>Judge the AI:</strong> three suggestions for the same small task. Tap the one that's correct. Some days follow up with a wrong one: which call shows that it is wrong?</li>
         </ul>
         <p>You get two tries. Every answer was checked by running the code, and every puzzle ends with a one-line moral.</p>
         <p>CodeFables is part of the Fables family of games, which keep people sharp at the skills AI now does quickly, so they can still judge its work.</p>`,
