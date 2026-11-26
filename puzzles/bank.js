@@ -33,7 +33,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2026-11-23",
    "capstone": false,
-   "serial": 1
+   "serial": 1,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0002",
@@ -63,7 +64,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.35,
    "date": "2026-11-24",
    "capstone": false,
-   "serial": 2
+   "serial": 2,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0003",
@@ -95,7 +97,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.3,
    "date": "2026-11-25",
    "capstone": false,
-   "serial": 3
+   "serial": 3,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0004",
@@ -125,7 +128,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.85,
    "date": "2026-11-26",
    "capstone": false,
-   "serial": 4
+   "serial": 4,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0005",
@@ -155,7 +159,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.7,
    "date": "2026-11-27",
    "capstone": false,
-   "serial": 5
+   "serial": 5,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0006",
@@ -183,7 +188,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.55,
    "date": "2026-11-28",
    "capstone": false,
-   "serial": 6
+   "serial": 6,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0007",
@@ -221,7 +227,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 14,
    "capstone": true,
    "date": "2026-11-29",
-   "serial": 7
+   "serial": 7,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0008",
@@ -251,7 +258,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.6,
    "date": "2026-11-30",
    "capstone": false,
-   "serial": 8
+   "serial": 8,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0009",
@@ -281,7 +289,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3,
    "date": "2026-12-01",
    "capstone": false,
-   "serial": 9
+   "serial": 9,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0010",
@@ -311,7 +320,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.55,
    "date": "2026-12-02",
    "capstone": false,
-   "serial": 10
+   "serial": 10,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0011",
@@ -341,7 +351,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.05,
    "date": "2026-12-03",
    "capstone": false,
-   "serial": 11
+   "serial": 11,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0012",
@@ -375,7 +386,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.55,
    "date": "2026-12-04",
    "capstone": false,
-   "serial": 12
+   "serial": 12,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0013",
@@ -403,7 +415,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 9.15,
    "date": "2026-12-05",
    "capstone": false,
-   "serial": 13
+   "serial": 13,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0014",
@@ -433,7 +446,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 10.8,
    "capstone": true,
    "date": "2026-12-06",
-   "serial": 14
+   "serial": 14,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0015",
@@ -463,7 +477,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2026-12-07",
    "capstone": false,
-   "serial": 15
+   "serial": 15,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0016",
@@ -493,7 +508,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.1,
    "date": "2026-12-08",
    "capstone": false,
-   "serial": 16
+   "serial": 16,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0017",
@@ -523,7 +539,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.1,
    "date": "2026-12-09",
    "capstone": false,
-   "serial": 17
+   "serial": 17,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0018",
@@ -553,7 +570,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.35,
    "date": "2026-12-10",
    "capstone": false,
-   "serial": 18
+   "serial": 18,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0019",
@@ -583,7 +601,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.45,
    "date": "2026-12-11",
    "capstone": false,
-   "serial": 19
+   "serial": 19,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0020",
@@ -611,7 +630,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.45,
    "date": "2026-12-12",
    "capstone": false,
-   "serial": 20
+   "serial": 20,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0021",
@@ -641,7 +661,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 11.65,
    "capstone": true,
    "date": "2026-12-13",
-   "serial": 21
+   "serial": 21,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0022",
@@ -671,7 +692,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.1,
    "date": "2026-12-14",
    "capstone": false,
-   "serial": 22
+   "serial": 22,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0023",
@@ -701,7 +723,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.6,
    "date": "2026-12-15",
    "capstone": false,
-   "serial": 23
+   "serial": 23,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0024",
@@ -734,7 +757,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.55,
    "date": "2026-12-16",
    "capstone": false,
-   "serial": 24
+   "serial": 24,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0025",
@@ -764,7 +788,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.85,
    "date": "2026-12-17",
    "capstone": false,
-   "serial": 25
+   "serial": 25,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0026",
@@ -799,7 +824,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.85,
    "date": "2026-12-18",
    "capstone": false,
-   "serial": 26
+   "serial": 26,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0027",
@@ -827,7 +853,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 8.2,
    "date": "2026-12-19",
    "capstone": false,
-   "serial": 27
+   "serial": 27,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0028",
@@ -862,7 +889,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 13.6,
    "capstone": true,
    "date": "2026-12-20",
-   "serial": 28
+   "serial": 28,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0029",
@@ -892,7 +920,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.6,
    "date": "2026-12-21",
    "capstone": false,
-   "serial": 29
+   "serial": 29,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0030",
@@ -922,7 +951,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2026-12-22",
    "capstone": false,
-   "serial": 30
+   "serial": 30,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0031",
@@ -952,7 +982,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.6,
    "date": "2026-12-23",
    "capstone": false,
-   "serial": 31
+   "serial": 31,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0032",
@@ -982,7 +1013,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.85,
    "date": "2026-12-24",
    "capstone": false,
-   "serial": 32
+   "serial": 32,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0033",
@@ -1010,7 +1042,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.35,
    "date": "2026-12-25",
    "capstone": false,
-   "serial": 33
+   "serial": 33,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0034",
@@ -1042,7 +1075,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.6,
    "date": "2026-12-26",
    "capstone": false,
-   "serial": 34
+   "serial": 34,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0035",
@@ -1085,7 +1119,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 15.6,
    "capstone": true,
    "date": "2026-12-27",
-   "serial": 35
+   "serial": 35,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0036",
@@ -1115,7 +1150,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.35,
    "date": "2026-12-28",
    "capstone": false,
-   "serial": 36
+   "serial": 36,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0037",
@@ -1145,7 +1181,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.35,
    "date": "2026-12-29",
    "capstone": false,
-   "serial": 37
+   "serial": 37,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0038",
@@ -1175,7 +1212,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.35,
    "date": "2026-12-30",
    "capstone": false,
-   "serial": 38
+   "serial": 38,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0039",
@@ -1205,7 +1243,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.95,
    "date": "2026-12-31",
    "capstone": false,
-   "serial": 39
+   "serial": 39,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0040",
@@ -1233,7 +1272,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.95,
    "date": "2027-01-01",
    "capstone": false,
-   "serial": 40
+   "serial": 40,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0041",
@@ -1266,7 +1306,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.55,
    "date": "2027-01-02",
    "capstone": false,
-   "serial": 41
+   "serial": 41,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0042",
@@ -1303,7 +1344,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 13.95,
    "capstone": true,
    "date": "2027-01-03",
-   "serial": 42
+   "serial": 42,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0043",
@@ -1334,7 +1376,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.65,
    "date": "2027-01-04",
    "capstone": false,
-   "serial": 43
+   "serial": 43,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0044",
@@ -1365,7 +1408,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.9,
    "date": "2027-01-05",
    "capstone": false,
-   "serial": 44
+   "serial": 44,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0045",
@@ -1395,7 +1439,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.1,
    "date": "2027-01-06",
    "capstone": false,
-   "serial": 45
+   "serial": 45,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0046",
@@ -1428,7 +1473,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.75,
    "date": "2027-01-07",
    "capstone": false,
-   "serial": 46
+   "serial": 46,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0047",
@@ -1458,7 +1504,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.95,
    "date": "2027-01-08",
    "capstone": false,
-   "serial": 47
+   "serial": 47,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0048",
@@ -1486,7 +1533,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 8.55,
    "date": "2027-01-09",
    "capstone": false,
-   "serial": 48
+   "serial": 48,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0049",
@@ -1514,7 +1562,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 12.05,
    "capstone": true,
    "date": "2027-01-10",
-   "serial": 49
+   "serial": 49,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0050",
@@ -1544,7 +1593,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2027-01-11",
    "capstone": false,
-   "serial": 50
+   "serial": 50,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0051",
@@ -1576,7 +1626,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.5,
    "date": "2027-01-12",
    "capstone": false,
-   "serial": 51
+   "serial": 51,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0052",
@@ -1606,7 +1657,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.85,
    "date": "2027-01-13",
    "capstone": false,
-   "serial": 52
+   "serial": 52,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0053",
@@ -1636,7 +1688,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.85,
    "date": "2027-01-14",
    "capstone": false,
-   "serial": 53
+   "serial": 53,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0054",
@@ -1668,7 +1721,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.3,
    "date": "2027-01-15",
    "capstone": false,
-   "serial": 54
+   "serial": 54,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0055",
@@ -1696,7 +1750,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.2,
    "date": "2027-01-16",
    "capstone": false,
-   "serial": 55
+   "serial": 55,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0056",
@@ -1734,7 +1789,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 14,
    "capstone": true,
    "date": "2027-01-17",
-   "serial": 56
+   "serial": 56,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0057",
@@ -1764,7 +1820,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.6,
    "date": "2027-01-18",
    "capstone": false,
-   "serial": 57
+   "serial": 57,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0058",
@@ -1794,7 +1851,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3,
    "date": "2027-01-19",
    "capstone": false,
-   "serial": 58
+   "serial": 58,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0059",
@@ -1824,7 +1882,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.35,
    "date": "2027-01-20",
    "capstone": false,
-   "serial": 59
+   "serial": 59,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0060",
@@ -1854,7 +1913,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.05,
    "date": "2027-01-21",
    "capstone": false,
-   "serial": 60
+   "serial": 60,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0061",
@@ -1888,7 +1948,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 7.55,
    "date": "2027-01-22",
    "capstone": false,
-   "serial": 61
+   "serial": 61,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0062",
@@ -1916,7 +1977,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 9.05,
    "date": "2027-01-23",
    "capstone": false,
-   "serial": 62
+   "serial": 62,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0063",
@@ -1946,7 +2008,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 10.8,
    "capstone": true,
    "date": "2027-01-24",
-   "serial": 63
+   "serial": 63,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0064",
@@ -1976,7 +2039,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2027-01-25",
    "capstone": false,
-   "serial": 64
+   "serial": 64,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0065",
@@ -2006,7 +2070,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.1,
    "date": "2027-01-26",
    "capstone": false,
-   "serial": 65
+   "serial": 65,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0066",
@@ -2036,7 +2101,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.1,
    "date": "2027-01-27",
    "capstone": false,
-   "serial": 66
+   "serial": 66,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0067",
@@ -2066,7 +2132,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.45,
    "date": "2027-01-28",
    "capstone": false,
-   "serial": 67
+   "serial": 67,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0068",
@@ -2102,7 +2169,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 8.45,
    "date": "2027-01-29",
    "capstone": false,
-   "serial": 68
+   "serial": 68,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0069",
@@ -2130,7 +2198,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 10.15,
    "date": "2027-01-30",
    "capstone": false,
-   "serial": 69
+   "serial": 69,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0070",
@@ -2160,7 +2229,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 11.65,
    "capstone": true,
    "date": "2027-01-31",
-   "serial": 70
+   "serial": 70,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0071",
@@ -2190,7 +2260,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.35,
    "date": "2027-02-01",
    "capstone": false,
-   "serial": 71
+   "serial": 71,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0072",
@@ -2223,7 +2294,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.55,
    "date": "2027-02-02",
    "capstone": false,
-   "serial": 72
+   "serial": 72,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0073",
@@ -2253,7 +2325,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 5.85,
    "date": "2027-02-03",
    "capstone": false,
-   "serial": 73
+   "serial": 73,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0074",
@@ -2283,7 +2356,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.7,
    "date": "2027-02-04",
    "capstone": false,
-   "serial": 74
+   "serial": 74,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0075",
@@ -2318,7 +2392,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 6.85,
    "date": "2027-02-05",
    "capstone": false,
-   "serial": 75
+   "serial": 75,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0076",
@@ -2346,7 +2421,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 8.9,
    "date": "2027-02-06",
    "capstone": false,
-   "serial": 76
+   "serial": 76,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0077",
@@ -2381,7 +2457,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 13.6,
    "capstone": true,
    "date": "2027-02-07",
-   "serial": 77
+   "serial": 77,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0078",
@@ -2411,7 +2488,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.6,
    "date": "2027-02-08",
    "capstone": false,
-   "serial": 78
+   "serial": 78,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0079",
@@ -2441,7 +2519,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 2.85,
    "date": "2027-02-09",
    "capstone": false,
-   "serial": 79
+   "serial": 79,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0080",
@@ -2471,7 +2550,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.35,
    "date": "2027-02-10",
    "capstone": false,
-   "serial": 80
+   "serial": 80,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0081",
@@ -2501,7 +2581,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 3.85,
    "date": "2027-02-11",
    "capstone": false,
-   "serial": 81
+   "serial": 81,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0082",
@@ -2531,7 +2612,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 4.85,
    "date": "2027-02-12",
    "capstone": false,
-   "serial": 82
+   "serial": 82,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0083",
@@ -2559,7 +2641,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 8.45,
    "date": "2027-02-13",
    "capstone": false,
-   "serial": 83
+   "serial": 83,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0084",
@@ -2602,7 +2685,8 @@ window.CODEFABLES_BANK = {
    "difficulty": 15.6,
    "capstone": true,
    "date": "2027-02-14",
-   "serial": 84
+   "serial": 84,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0085",
@@ -2654,7 +2738,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-15",
-   "serial": 85
+   "serial": 85,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0086",
@@ -2706,7 +2791,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-16",
-   "serial": 86
+   "serial": 86,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0087",
@@ -2758,7 +2844,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-17",
-   "serial": 87
+   "serial": 87,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0088",
@@ -2810,7 +2897,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-18",
-   "serial": 88
+   "serial": 88,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0089",
@@ -2862,7 +2950,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-19",
-   "serial": 89
+   "serial": 89,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0090",
@@ -2914,7 +3003,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-20",
-   "serial": 90
+   "serial": 90,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0091",
@@ -2985,7 +3075,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-21",
-   "serial": 91
+   "serial": 91,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0092",
@@ -3037,7 +3128,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-22",
-   "serial": 92
+   "serial": 92,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0093",
@@ -3089,7 +3181,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-23",
-   "serial": 93
+   "serial": 93,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0094",
@@ -3141,7 +3234,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-24",
-   "serial": 94
+   "serial": 94,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0095",
@@ -3193,7 +3287,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-25",
-   "serial": 95
+   "serial": 95,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0096",
@@ -3245,7 +3340,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-26",
-   "serial": 96
+   "serial": 96,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0097",
@@ -3297,7 +3393,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-27",
-   "serial": 97
+   "serial": 97,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-d-0098",
@@ -3368,7 +3465,8 @@ window.CODEFABLES_BANK = {
     }
    ],
    "date": "2027-02-28",
-   "serial": 98
+   "serial": 98,
+   "puzzleVersion": 1
   }
  ],
  "unlimited": [
@@ -3398,7 +3496,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 1
+   "serial": 1,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0002",
@@ -3426,7 +3525,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 2
+   "serial": 2,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0003",
@@ -3454,7 +3554,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 3
+   "serial": 3,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0004",
@@ -3482,7 +3583,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 4
+   "serial": 4,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0005",
@@ -3510,7 +3612,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.6,
-   "serial": 5
+   "serial": 5,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0006",
@@ -3538,7 +3641,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.6,
-   "serial": 6
+   "serial": 6,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0007",
@@ -3566,7 +3670,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.85,
-   "serial": 7
+   "serial": 7,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0008",
@@ -3594,7 +3699,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.85,
-   "serial": 8
+   "serial": 8,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0009",
@@ -3624,7 +3730,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.5,
-   "serial": 9
+   "serial": 9,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0010",
@@ -3654,7 +3761,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.5,
-   "serial": 10
+   "serial": 10,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0011",
@@ -3682,7 +3790,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 4.85,
-   "serial": 11
+   "serial": 11,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0012",
@@ -3710,7 +3819,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 4.35,
-   "serial": 12
+   "serial": 12,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0013",
@@ -3738,7 +3848,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 4.35,
-   "serial": 13
+   "serial": 13,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0014",
@@ -3769,7 +3880,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 5.55,
-   "serial": 14
+   "serial": 14,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0015",
@@ -3800,7 +3912,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 5.55,
-   "serial": 15
+   "serial": 15,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0016",
@@ -3830,7 +3943,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.3,
-   "serial": 16
+   "serial": 16,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0017",
@@ -3860,7 +3974,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.3,
-   "serial": 17
+   "serial": 17,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0018",
@@ -3888,7 +4003,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.85,
-   "serial": 18
+   "serial": 18,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0019",
@@ -3916,7 +4032,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.85,
-   "serial": 19
+   "serial": 19,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0020",
@@ -3947,7 +4064,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.55,
-   "serial": 20
+   "serial": 20,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0021",
@@ -3978,7 +4096,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.55,
-   "serial": 21
+   "serial": 21,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0022",
@@ -4006,7 +4125,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 6.7,
-   "serial": 22
+   "serial": 22,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0023",
@@ -4034,7 +4154,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "serial": 23
+   "serial": 23,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0024",
@@ -4062,7 +4183,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "serial": 24
+   "serial": 24,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0025",
@@ -4091,7 +4213,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.9,
-   "serial": 25
+   "serial": 25,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0026",
@@ -4120,7 +4243,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.9,
-   "serial": 26
+   "serial": 26,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0027",
@@ -4148,7 +4272,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.6,
-   "serial": 27
+   "serial": 27,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0028",
@@ -4176,7 +4301,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.6,
-   "serial": 28
+   "serial": 28,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0029",
@@ -4207,7 +4333,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.75,
-   "serial": 29
+   "serial": 29,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0030",
@@ -4238,7 +4365,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.75,
-   "serial": 30
+   "serial": 30,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0031",
@@ -4266,7 +4394,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.55,
-   "serial": 31
+   "serial": 31,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0032",
@@ -4294,7 +4423,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.55,
-   "serial": 32
+   "serial": 32,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0033",
@@ -4322,7 +4452,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.85,
-   "serial": 33
+   "serial": 33,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0034",
@@ -4350,7 +4481,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.85,
-   "serial": 34
+   "serial": 34,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0035",
@@ -4378,7 +4510,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 35
+   "serial": 35,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0036",
@@ -4406,7 +4539,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.85,
-   "serial": 36
+   "serial": 36,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0037",
@@ -4434,7 +4568,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "serial": 37
+   "serial": 37,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0038",
@@ -4462,7 +4597,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.1,
-   "serial": 38
+   "serial": 38,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0039",
@@ -4490,7 +4626,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.6,
-   "serial": 39
+   "serial": 39,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0040",
@@ -4518,7 +4655,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.6,
-   "serial": 40
+   "serial": 40,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0041",
@@ -4551,7 +4689,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.85,
-   "serial": 41
+   "serial": 41,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0042",
@@ -4584,7 +4723,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 6.85,
-   "serial": 42
+   "serial": 42,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0043",
@@ -4618,7 +4758,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 8.45,
-   "serial": 43
+   "serial": 43,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0044",
@@ -4652,7 +4793,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 8.45,
-   "serial": 44
+   "serial": 44,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0045",
@@ -4680,7 +4822,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 6.45,
-   "serial": 45
+   "serial": 45,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0046",
@@ -4708,7 +4851,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "serial": 46
+   "serial": 46,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0047",
@@ -4736,7 +4880,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "serial": 47
+   "serial": 47,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0048",
@@ -4764,7 +4909,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3,
-   "serial": 48
+   "serial": 48,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0049",
@@ -4792,7 +4938,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3,
-   "serial": 49
+   "serial": 49,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0050",
@@ -4820,7 +4967,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.1,
-   "serial": 50
+   "serial": 50,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0051",
@@ -4848,7 +4996,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.1,
-   "serial": 51
+   "serial": 51,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0052",
@@ -4876,7 +5025,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "serial": 52
+   "serial": 52,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0053",
@@ -4904,7 +5054,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "serial": 53
+   "serial": 53,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0054",
@@ -4936,7 +5087,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 7.55,
-   "serial": 54
+   "serial": 54,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0055",
@@ -4968,7 +5120,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 7.55,
-   "serial": 55
+   "serial": 55,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0056",
@@ -4996,7 +5149,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 7.05,
-   "serial": 56
+   "serial": 56,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0057",
@@ -5024,7 +5178,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 7.05,
-   "serial": 57
+   "serial": 57,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0058",
@@ -5050,7 +5205,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 7.2,
-   "serial": 58
+   "serial": 58,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0059",
@@ -5076,7 +5232,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 8.55,
-   "serial": 59
+   "serial": 59,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0060",
@@ -5102,7 +5259,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 9.05,
-   "serial": 60
+   "serial": 60,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0061",
@@ -5130,7 +5288,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "serial": 61
+   "serial": 61,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0062",
@@ -5158,7 +5317,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "serial": 62
+   "serial": 62,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0063",
@@ -5186,7 +5346,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.6,
-   "serial": 63
+   "serial": 63,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0064",
@@ -5214,7 +5375,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 4.85,
-   "serial": 64
+   "serial": 64,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0065",
@@ -5242,7 +5404,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 4.85,
-   "serial": 65
+   "serial": 65,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0066",
@@ -5270,7 +5433,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.85,
-   "serial": 66
+   "serial": 66,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0067",
@@ -5298,7 +5462,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.85,
-   "serial": 67
+   "serial": 67,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0068",
@@ -5326,7 +5491,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.85,
-   "serial": 68
+   "serial": 68,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0069",
@@ -5354,7 +5520,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.95,
-   "serial": 69
+   "serial": 69,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0070",
@@ -5382,7 +5549,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.95,
-   "serial": 70
+   "serial": 70,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0071",
@@ -5410,7 +5578,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.1,
-   "serial": 71
+   "serial": 71,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0072",
@@ -5438,7 +5607,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.1,
-   "serial": 72
+   "serial": 72,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0073",
@@ -5466,7 +5636,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 4.1,
-   "serial": 73
+   "serial": 73,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0074",
@@ -5496,7 +5667,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.6,
-   "serial": 74
+   "serial": 74,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0075",
@@ -5526,7 +5698,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.6,
-   "serial": 75
+   "serial": 75,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0076",
@@ -5556,7 +5729,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 5.6,
-   "serial": 76
+   "serial": 76,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0077",
@@ -5585,7 +5759,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.65,
-   "serial": 77
+   "serial": 77,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0078",
@@ -5614,7 +5789,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.65,
-   "serial": 78
+   "serial": 78,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0079",
@@ -5643,7 +5819,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 3.65,
-   "serial": 79
+   "serial": 79,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0080",
@@ -5671,7 +5848,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.95,
-   "serial": 80
+   "serial": 80,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0081",
@@ -5699,7 +5877,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.95,
-   "serial": 81
+   "serial": 81,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0082",
@@ -5727,7 +5906,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 5.95,
-   "serial": 82
+   "serial": 82,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0083",
@@ -5755,7 +5935,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.35,
-   "serial": 83
+   "serial": 83,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0084",
@@ -5783,7 +5964,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.35,
-   "serial": 84
+   "serial": 84,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0085",
@@ -5811,7 +5993,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 2.35,
-   "serial": 85
+   "serial": 85,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0086",
@@ -5839,7 +6022,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "serial": 86
+   "serial": 86,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0087",
@@ -5867,7 +6051,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "serial": 87
+   "serial": 87,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0088",
@@ -5895,7 +6080,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.35,
-   "serial": 88
+   "serial": 88,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0089",
@@ -5923,7 +6109,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.6,
-   "serial": 89
+   "serial": 89,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0090",
@@ -5951,7 +6138,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 3.6,
-   "serial": 90
+   "serial": 90,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0091",
@@ -5974,7 +6162,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 1,
-   "serial": 91
+   "serial": 91,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0092",
@@ -5997,7 +6186,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 1,
-   "serial": 92
+   "serial": 92,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0093",
@@ -6020,7 +6210,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 93
+   "serial": 93,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0094",
@@ -6043,7 +6234,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 94
+   "serial": 94,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0095",
@@ -6066,7 +6258,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 95
+   "serial": 95,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0096",
@@ -6089,7 +6282,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 3,
-   "serial": 96
+   "serial": 96,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0097",
@@ -6112,7 +6306,8 @@ window.CODEFABLES_BANK = {
     "level": 1
    },
    "difficulty": 1,
-   "serial": 97
+   "serial": 97,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0098",
@@ -6135,7 +6330,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 98
+   "serial": 98,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0099",
@@ -6158,7 +6354,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 99
+   "serial": 99,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0100",
@@ -6181,7 +6378,8 @@ window.CODEFABLES_BANK = {
     "level": 2
    },
    "difficulty": 2,
-   "serial": 100
+   "serial": 100,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0101",
@@ -6204,7 +6402,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 3,
-   "serial": 101
+   "serial": 101,
+   "puzzleVersion": 1
   },
   {
    "id": "cf-u-0102",
@@ -6227,7 +6426,8 @@ window.CODEFABLES_BANK = {
     "level": 3
    },
    "difficulty": 3,
-   "serial": 102
+   "serial": 102,
+   "puzzleVersion": 1
   }
  ]
 };

@@ -300,8 +300,21 @@ function build() {
     game: 'CodeFables', seed: SEED, generator: 'build-bank.js v3', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
-  Fables.assertBank(bank);
-  return bank;
+  // Puzzle versions: compared with the bank being replaced, a puzzle whose content changed goes up one.
+  const versioned = Fables.versionPuzzles(bank, committedBank());
+  Fables.assertBank(versioned);
+  return versioned;
+}
+
+// The bank in puzzles/bank.js now, or null before the first build.
+function committedBank() {
+  try {
+    const sandbox = {};
+    new Function('window', require('node:fs').readFileSync(join(ROOT, 'puzzles', 'bank.js'), 'utf8'))(sandbox);
+    return sandbox.CODEFABLES_BANK ?? null;
+  } catch {
+    return null;
+  }
 }
 
 module.exports = { build, runAll, shown };

@@ -10,6 +10,8 @@ const Fables = require('../fables-core/fables.js');
 const { build } = require('../tools/build-bank.js');
 const { buildSite, loadBank } = require('../tools/build-site.js');
 
+// A version is metadata, not content: pins of published puzzles leave it out.
+const unversioned = (list) => list.map(({ puzzleVersion, ...p }) => p);
 const committed = loadBank();
 
 test('the committed bank is exactly what the builder makes', () => {
@@ -26,11 +28,11 @@ test('the bank passes the core checks: IDs, serials, Sunday capstones, the weekl
 // the bank must leave every one of those puzzles exactly as it was, IDs and serials included.
 test('extending the bank never changes a puzzle that already exists', () => {
   const v1 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v1.json'), 'utf8'));
-  assert.deepEqual(committed.daily.slice(0, v1.daily.length), v1.daily);
-  assert.deepEqual(committed.unlimited.slice(0, v1.unlimited.length), v1.unlimited);
+  assert.deepEqual(unversioned(committed.daily.slice(0, v1.daily.length)), v1.daily);
+  assert.deepEqual(unversioned(committed.unlimited.slice(0, v1.unlimited.length)), v1.unlimited);
   const v2 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v2.json'), 'utf8'));
-  assert.deepEqual(committed.daily.slice(0, v2.daily.length), v2.daily);
-  assert.deepEqual(committed.unlimited.slice(0, v2.unlimited.length), v2.unlimited);
+  assert.deepEqual(unversioned(committed.daily.slice(0, v2.daily.length)), v2.daily);
+  assert.deepEqual(unversioned(committed.unlimited.slice(0, v2.unlimited.length)), v2.unlimited);
 });
 
 test('a follow-up day judges three versions, then shows what is wrong with one', () => {
