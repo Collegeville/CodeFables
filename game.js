@@ -114,6 +114,20 @@
         </ul>
         <p>You get two tries. Every answer was checked by running the code, and every puzzle ends with a one-line moral.</p>
         <p>CodeFables is part of the Fables family of games, which keep people sharp at the skills AI now does quickly, so they can still judge its work.</p>`,
+      about: `
+        <h2>Why these puzzles</h2>
+        <p>CodeFables is a daily puzzle for reading and judging code. You never write code: you predict what a short piece of Python prints, find the line with a bug, or pick the one correct version among three AI suggestions.</p>
+        <h2>Why now</h2>
+        <p>AI writes code faster than anyone can type. It cannot decide for you whether its code does what you need. That judgment rests on reading code carefully, a skill that fades without practice just as it becomes most important.</p>
+        <p>Code you can read is code you can check; code you can't read is code you hope works.</p>
+        <h2>What you'll learn</h2>
+        <ol>
+          <li><strong>Tracing:</strong> following what code actually does, line by line, rather than what it seems to say.</li>
+          <li><strong>The common traps:</strong> loops that run one time too many or too few, boundaries in conditions, values that are overwritten, and text that only looks like a number.</li>
+          <li><strong>Functions and data:</strong> what goes in, what comes out, and what changes along the way.</li>
+          <li><strong>Judging suggestions:</strong> comparing plausible versions, finding the one that is right, and the input that shows the others are wrong.</li>
+          <li><strong>A habit of checking:</strong> the fastest way to trust code is to try to break it.</li>
+        </ol>`,
     },
 
     bank: window.CODEFABLES_BANK,
