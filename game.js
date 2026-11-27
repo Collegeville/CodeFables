@@ -95,7 +95,6 @@
       maxAttempts: 2,
       url: 'https://collegeville.github.io/CodeFables/',
       version: window.CODEFABLES_BANK.version, // stamped by the publish; none when opened from disk
-      feedbackUrl: 'https://github.com/Collegeville/CodeFables/issues/new?title=Puzzle%20{id}%20({serial})',
       conceptLabels: {
         variables: 'Variables',
         conditionals: 'Conditionals',
