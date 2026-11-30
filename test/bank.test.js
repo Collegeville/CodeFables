@@ -20,8 +20,8 @@ test('the committed bank is exactly what the builder makes', () => {
 
 test('the bank passes the core checks: IDs, serials, Sunday capstones, the weekly climb', () => {
   assert.deepEqual(Fables.validateBank(committed), { ok: true, errors: [] });
-  assert.equal(committed.daily.length, 98); // 14 weeks, 2026-11-23 to 2027-02-28
-  assert.equal(committed.unlimited.length, 102);
+  assert.equal(committed.daily.length, 126); // 18 weeks, 2026-11-23 to 2027-03-28
+  assert.equal(committed.unlimited.length, 113);
 });
 
 // The first edition is published: players have records, streaks and links against it. Extending
@@ -33,6 +33,9 @@ test('extending the bank never changes a puzzle that already exists', () => {
   const v2 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v2.json'), 'utf8'));
   assert.deepEqual(unversioned(committed.daily.slice(0, v2.daily.length)), v2.daily);
   assert.deepEqual(unversioned(committed.unlimited.slice(0, v2.unlimited.length)), v2.unlimited);
+  const v3 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v3.json'), 'utf8'));
+  assert.deepEqual(unversioned(committed.daily.slice(0, v3.daily.length)), v3.daily);
+  assert.deepEqual(unversioned(committed.unlimited.slice(0, v3.unlimited.length)), v3.unlimited);
 });
 
 test('a follow-up day judges three versions, then shows what is wrong with one', () => {
