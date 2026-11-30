@@ -2,7 +2,7 @@
 
 A daily puzzle for reading and judging code. The player never writes code: they read a few lines of Python, predict what it prints, spot the planted bug, or pick the one correct version among three AI suggestions. It is the entry-level game in the Fables family, aimed at first-semester (CS1) content, and is built on [FablesCore](https://github.com/Collegeville/FablesCore).
 
-> **Spoiler warning:** this repo holds the answers to every puzzle, including ones that haven't been published yet. If you'd like to play fair, [play CodeFables](https://collegeville.github.io/CodeFables/) and leave the puzzle files alone until you've played.
+> **Spoiler notice:** the puzzles and their answers are open content, and you're welcome to browse them. Reading ahead will spoil your own fun, so play first: [play CodeFables](https://collegeville.github.io/CodeFables/).
 
 ## Puzzle types
 
