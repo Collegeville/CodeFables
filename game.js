@@ -94,6 +94,7 @@
       year: 2026,
       maxAttempts: 2,
       url: 'https://collegeville.github.io/CodeFables/',
+      feedbackUrl: 'https://github.com/Collegeville/CodeFables/issues/new?title=Puzzle%20{id}%20({serial})', // problem reports, from every puzzle
       version: window.CODEFABLES_BANK.version, // stamped by the publish; none when opened from disk
       conceptLabels: {
         variables: 'Variables',
