@@ -74,11 +74,21 @@ const WEEKS = [
   { edition: 2, theme: ['functions', 'conditionals', 'loops'], judge: 'judge-find-index', capstone: 'cap-first-negative' },
   { edition: 2, theme: ['variables', 'lists'], judge: 'judge-digit-sum', capstone: 'cap-grade-letters' },
 ];
+// Edition 4 (2026-11-30): four more weeks, placed after the follow-up weeks (edition 3) so that
+// nothing already planned moves. They draw on every template, the new ones first.
+const WEEKS_4 = [
+  { edition: 4, theme: ['loops', 'conditionals'], judge: 'judge-count-above', capstone: 'cap-longest-word' },
+  { edition: 4, theme: ['functions', 'variables'], judge: 'judge-clamp', capstone: 'cap-order-total' },
+  { edition: 4, theme: ['lists', 'loops'], judge: 'judge-flatten', capstone: 'cap-longest-streak' },
+  { edition: 4, theme: ['conditionals', 'functions', 'lists'], judge: 'judge-leap-year', capstone: 'cap-best-scores' },
+];
 const REPEAT_AFTER_WEEKS = 4;
 const UNLIMITED = { variables: 11, conditionals: 11, loops: 12, functions: 11, lists: 12 };
 const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-median'];
 // Edition 2 Unlimited puzzles are appended after U-60, so no existing number moves.
 const UNLIMITED_2 = { variables: 5, conditionals: 5, loops: 6, functions: 6, lists: 8 };
+// Edition 4 Unlimited puzzles, appended after edition 3's.
+const UNLIMITED_4 = { variables: 2, conditionals: 2, loops: 3, functions: 2, lists: 2 };
 
 const byKey = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 const ofConcept = (c, edition = 1) => TEMPLATES.filter((t) => t.concept === c && (t.edition ?? 1) <= edition);
@@ -248,9 +258,11 @@ function build() {
   const daily = [];
   const lastUsed = new Map(); // template -> week; a template returns only after REPEAT_AFTER_WEEKS
   const dailySeen = new Set(); // no two daily puzzles alike, across all weeks
-  WEEKS.forEach((week, w) => {
+  const addWeek = (week, w) => {
     // Five themed puzzles spread over the week's concepts and levels, plus one judge-the-AI.
-    const pool = plan.shuffle(week.theme.flatMap((c) => ofConcept(c, week.edition ?? 1)));
+    // Edition 4 weeks put that edition's templates first, so the new ones are used.
+    let pool = plan.shuffle(week.theme.flatMap((c) => ofConcept(c, week.edition ?? 1)));
+    if (week.edition === 4) pool = [...pool.filter((t) => t.edition === 4), ...pool.filter((t) => t.edition !== 4)];
     const picked = [];
     for (const level of [1, 1, 2, 2, 3]) {
       const fresh = (x) => !picked.includes(x) && !(lastUsed.has(x.key) && w - lastUsed.get(x.key) <= REPEAT_AFTER_WEEKS);
@@ -263,7 +275,8 @@ function build() {
     const regular = realize(slots, dailySeen).map((p) => clean(p, false));
     const [capstone] = realize([{ template: week.capstone, label: `w${w}-cap` }], dailySeen).map((p) => ({ ...clean(p, true), capstone: true }));
     daily.push(...Fables.planWeek([...regular, capstone], Fables.addDays(FIRST_MONDAY, 7 * w)));
-  });
+  };
+  WEEKS.forEach(addWeek);
 
   const unlimitedSlots = [];
   for (const [concept, count] of Object.entries(UNLIMITED)) {
@@ -292,12 +305,21 @@ function build() {
   daily.push(...more.daily);
   unlimited.push(...more.unlimited);
 
+  // Edition 4: four more weeks after the follow-up weeks, and Unlimited puzzles after edition 3's.
+  WEEKS_4.forEach((week, i) => addWeek(week, WEEKS.length + FOLLOWUPS.weeks + i));
+  const slots4 = [];
+  for (const [concept, count] of Object.entries(UNLIMITED_4)) {
+    const templates = onlyEdition(concept, 4);
+    for (let k = 0; k < count; k++) slots4.push({ template: templates[k % templates.length].key, label: `u4-${concept}-${k}` });
+  }
+  unlimited.push(...realize(slots4).map((p) => clean(p, false)).sort(byConcept));
+
   const number = (list, prefix) => Fables.assignSerials(list).map((p) => {
     const id = `${prefix}-${String(p.serial).padStart(4, '0')}`;
     return { id, ...p, ...(p.parts && { parts: p.parts.map((q, k) => ({ id: `${id}${'abc'[k]}`, ...q })) }) };
   });
   const bank = {
-    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v3', firstDay: FIRST_MONDAY,
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v4', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
   // Puzzle versions: compared with the bank being replaced, a puzzle whose content changed goes up one.

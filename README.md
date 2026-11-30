@@ -16,7 +16,7 @@ Every puzzle covers one of six concepts (variables, conditionals, loops, functio
 
 ## Preview
 
-In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the bank covers 2026-11-23 through 2027-02-14.
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the bank covers 2026-11-23 through 2027-03-28.
 
 ## How the puzzles are made and checked
 
@@ -28,8 +28,9 @@ Puzzles come from templates in `tools/templates.js`, each a small piece of Pytho
 - **The bank** has twelve weeks of daily puzzles (84, through 2027-02-14) and 90 unlimited ones across all concepts and three levels. The first four weeks and first 60 unlimited (edition 1) are pinned by `test/fixtures/bank-v1.json`: extending the bank must leave every published puzzle, its ID and its number exactly as they were. Edition 2 added 19 templates; in the daily track a template returns only after four weeks, with new values, and no two daily puzzles are alike.
 
 - **Edition 3** (`tools/followups.js`) adds two weeks of Judge the AI with a follow-up, and 12 Unlimited ones. Each task has one correct version, two wrong ones and four calls; every version is run on every call, and each wrong one must differ on exactly one. `test/fixtures/bank-v2.json` pins everything before it.
+- **Edition 4** (`WEEKS_4` in `tools/build-bank.js`) adds 19 templates (11 themed, four judge tasks, four capstones) and four weeks after the follow-up weeks, through 2027-03-28, plus 11 Unlimited puzzles. The new weeks use the new templates first. `test/fixtures/bank-v3.json` pins everything before it.
 
-To add puzzles: add templates with the next `edition` number, add weeks to `WEEKS` (and Unlimited slots to a new block appended after the last), rebuild, and pin the old bank in a new fixture. Earlier weeks draw only on their own edition's templates, so they stay identical.
+To add puzzles: add templates with the next `edition` number, add a new block of weeks after the last one (like `WEEKS_4`), and Unlimited slots to a new block appended after the last, rebuild, and pin the old bank in a new fixture. Earlier weeks draw only on their own edition's templates, so they stay identical.
 
 ## Publishing
 

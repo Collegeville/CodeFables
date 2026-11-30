@@ -1003,4 +1003,323 @@ add({
   },
 });
 
+// ---------------------------------------------------------------- fourth set (edition 4, 2026-11-30)
+// Four more daily weeks after the follow-up weeks, to keep the bank 13 weeks ahead. Same rules:
+// every printed value comes from running the code.
+
+add({
+  edition: 4,
+  key: 'var-chained-assign', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const n = r.int(2, 9);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = b = ${n}`, 'a = a + 1', 'print(a, b)'),
+      mutants: [`print(${n + 1}, ${n + 1})`, `print(${n}, ${n})`, `print(1, ${n})`],
+      explain: (out) => `a = b = ${n} gives both names the value ${n}. Adding 1 to a makes a new value for a alone, so it prints ${out}.`,
+      moral: 'Two names for one number part ways as soon as one is given a new value.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'var-text-number', concept: 'variables', type: 'trace', level: 2,
+  make(r) {
+    const [d, k] = [r.int(3, 9), r.pick([2, 3])];
+    return {
+      title: 'What does this print?',
+      code: lines(`x = "${d}"`, `y = x * ${k}`, `z = int(x) * ${k}`, 'print(y, z)'),
+      mutants: [`print(${d * k}, ${d * k})`, `print("${String(d).repeat(k)}", "${String(d).repeat(k)}")`, `print("${d}${k}", ${d * k})`],
+      explain: (out) => `x is text, so x * ${k} repeats it; int(x) is the number ${d}, so int(x) * ${k} multiplies. It prints ${out}.`,
+      moral: 'The same * repeats text and multiplies numbers: know which one you have.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cond-boundary-ranges', concept: 'conditionals', type: 'trace', level: 1,
+  make(r) {
+    const t = r.pick([10, 25]);
+    return {
+      title: 'What does this print?',
+      code: lines(`t = ${t}`, 'if t < 10:', '    print("cold")', 'elif t < 25:', '    print("mild")', 'else:', '    print("hot")'),
+      mutants: ['print("cold")', 'print("mild")', 'print("hot")', 'print("mild")\nprint("hot")'],
+      explain: (out) => `${t} is not less than ${t}, so the test that ends at ${t} fails and the next branch is the one that runs. It prints ${out}.`,
+      moral: 'At the exact boundary, read whether the test says < or <=.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cond-or-text', concept: 'conditionals', type: 'bug', level: 2,
+  make(r) {
+    const day = r.pick(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
+    return {
+      title: 'This should say whether the day is a weekend. Tap the line with the bug.',
+      lines: [`day = "${day}"`, 'if day == "Saturday" or "Sunday":', '    print("weekend")', 'else:', '    print("weekday")'],
+      bugLine: 1, fix: 'if day == "Saturday" or day == "Sunday":', symptomLine: 2,
+      explain: ({ buggy, fixed }) => `The test reads as (day == "Saturday") or ("Sunday"), and the text "Sunday" on its own counts as true. So even ${day} prints ${buggy}; comparing day with each name prints ${fixed}.`,
+      moral: 'Each side of an or is its own test: compare the variable both times.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'loop-countdown-zero', concept: 'loops', type: 'bug', level: 1,
+  make(r) {
+    const n = r.int(3, 5);
+    return {
+      title: `This should count down from ${n} to 1, then print "go". Tap the line with the bug.`,
+      lines: [`n = ${n}`, 'while n >= 0:', '    print(n)', '    n = n - 1', 'print("go")'],
+      bugLine: 1, fix: 'while n > 0:', symptomLine: 2,
+      explain: ({ buggy, fixed }) => `With >= 0 the loop runs once more, for 0, and prints a 0 before "go". It should stop after 1.`,
+      moral: 'Check the last pass of a loop as carefully as the first.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'loop-build-reversed', concept: 'loops', type: 'trace', level: 2,
+  make(r) {
+    const word = r.pick(['stop', 'time', 'wolf', 'draw', 'part']);
+    return {
+      title: 'What does this print?',
+      code: lines('s = ""', `for c in "${word}":`, '    s = c + s', 'print(s)'),
+      mutants: [`print("${word}")`, `print("${word[0]}")`, `print("${word.at(-1)}")`],
+      explain: (out) => `Each letter is put in front of what s already holds, so the first letter ends up last. It prints ${out}.`,
+      moral: 'Where you add matters: in front builds it backward.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'loop-break-inner', concept: 'loops', type: 'trace', level: 3,
+  make(r) {
+    const [a, b] = [r.int(2, 4), r.int(4, 6)];
+    const k = r.int(1, b - 2);
+    return {
+      title: 'What does this print?',
+      code: lines('count = 0', `for i in range(${a}):`, `    for j in range(${b}):`, `        if j == ${k}:`, '            break', '        count += 1', 'print(count)'),
+      mutants: [`print(${a * b})`, `print(${k})`, `print(${a * (k + 1)})`],
+      explain: (out) => `break leaves only the inner loop. Each of the ${a} outer passes counts ${k} before the break, so it prints ${out}.`,
+      moral: 'break escapes one loop: the one it is in.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'fn-recursive-sum', concept: 'functions', type: 'trace', level: 2,
+  make(r) {
+    const n = r.int(3, 6);
+    return {
+      title: 'What does this print?',
+      code: lines('def total(n):', '    if n == 0:', '        return 0', '    return n + total(n - 1)', '', `print(total(${n}))`),
+      mutants: [`print(${n})`, `print(${(n * (n - 1)) / 2})`, `print(${((n + 1) * (n + 2)) / 2})`],
+      explain: (out) => `total(${n}) is ${n} + total(${n - 1}), and so on down to total(0), which is 0: ${n} + ${n - 1} + ... + 1 = ${out}.`,
+      moral: 'A function that calls itself needs a case that stops, and that case decides the last term.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'fn-default-list', concept: 'functions', type: 'trace', level: 3,
+  make(r) {
+    const [x, y] = r.shuffle(ITEMS).slice(0, 2);
+    return {
+      title: 'What does this print?',
+      code: lines('def add_item(item, bag=[]):', '    bag.append(item)', '    return bag', '', `add_item("${x}")`, `print(add_item("${y}"))`),
+      mutants: [`print(["${y}"])`, `print(["${x}"])`, 'print([])'],
+      explain: (out) => `The default list is made once, when the function is defined, and every call without a bag shares it. The first call left "${x}" in it, so it prints ${out}.`,
+      moral: 'A list as a default value is shared by every call: use None and make a new list inside.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'list-append-list', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const k = r.int(2, 3);
+    const m = r.int(2, 3);
+    const a = Array.from({ length: k }, (_, i) => i + 1);
+    const b = Array.from({ length: m }, (_, i) => k + i + 1);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = [${a.join(', ')}]`, `a.append([${b.join(', ')}])`, 'print(len(a))'),
+      mutants: [`print(${k + m})`, `print(${k})`, 'print(1)'],
+      explain: (out) => `append adds its argument as one item, even when that argument is a list. So a gains a single item, a list, and its length is ${out}. extend would add the ${m} numbers one by one.`,
+      moral: 'append adds one item; extend adds each item of another list.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'list-in-exact', concept: 'lists', type: 'trace', level: 1,
+  make(r) {
+    const [p, q] = r.shuffle(PEOPLE).slice(0, 2);
+    return {
+      title: 'What does this print?',
+      code: lines(`names = ["${p}", "${q}"]`, `print("${p.toLowerCase()}" in names, "${p}" in names)`),
+      mutants: ['print(True, True)', 'print(False, False)', 'print(True, False)'],
+      explain: (out) => `in looks for an item exactly equal to "${p.toLowerCase()}", capitals included, and "${p}" is a different text. It prints ${out}.`,
+      moral: 'in on a list matches whole items exactly, capitals and all.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'judge-count-above', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for count_above(nums, limit), how many numbers are greater than limit. Which one is correct?',
+      candidates: [
+        lines('def count_above(nums, limit):', '    return len([n for n in nums if n >= limit])'),
+        lines('def count_above(nums, limit):', '    count = 0', '    for n in nums:', '        if n > limit:', '            count += n', '    return count'),
+        lines('def count_above(nums, limit):', '    return sum(1 for n in nums if n > limit)'),
+      ],
+      correct: 2,
+      tests: ['print(count_above([1, 5, 5, 9], 5))', 'print(count_above([], 3))', 'print(count_above([7, 8], 1))'],
+      ref: 'def count_above(nums, limit):\n    return len([n for n in nums if n > limit])',
+      whyWrong: ['>= also counts numbers equal to the limit.', 'Adds up the numbers instead of counting them.', null],
+      moral: '"Greater than" and "at least" differ exactly at the limit: test it there.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'judge-clamp', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for clamp(x, lo, hi), x moved into the range lo to hi. Which one is correct?',
+      candidates: [
+        lines('def clamp(x, lo, hi):', '    return min(lo, max(x, hi))'),
+        lines('def clamp(x, lo, hi):', '    if x < lo:', '        return lo', '    if x > hi:', '        return hi'),
+        lines('def clamp(x, lo, hi):', '    return max(lo, min(x, hi))'),
+      ],
+      correct: 2,
+      tests: ['print(clamp(5, 0, 10))', 'print(clamp(-3, 0, 10))', 'print(clamp(12, 0, 10))'],
+      ref: 'def clamp(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x',
+      whyWrong: ['min and max are swapped, so it returns lo for any x inside the range.', 'Forgets the last case: an x already in range returns None.', null],
+      moral: 'Check the ordinary case too, not only the edges.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'judge-flatten', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for flatten(rows), one list holding every item of every row, in order. Which one is correct?',
+      candidates: [
+        lines('def flatten(rows):', '    result = []', '    for row in rows:', '        for x in row:', '            result.append(x)', '    return result'),
+        lines('def flatten(rows):', '    result = []', '    for row in rows:', '        result.append(row)', '    return result'),
+        lines('def flatten(rows):', '    return rows[0] + rows[-1]'),
+      ],
+      correct: 0,
+      tests: ['print(flatten([[1, 2], [3], [4, 5]]))', 'print(flatten([[], [6]]))'],
+      ref: 'def flatten(rows):\n    return [x for row in rows for x in row]',
+      whyWrong: [null, 'append adds each row as one item, so the rows stay nested.', 'Joins only the first and last rows; any row in the middle is lost.'],
+      moral: 'Test with more than two of anything.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'judge-leap-year', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for is_leap(year): every 4th year, except every 100th, except every 400th. Which one is correct?',
+      candidates: [
+        lines('def is_leap(year):', '    return year % 4 == 0 and year % 100 != 0'),
+        lines('def is_leap(year):', '    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)'),
+        lines('def is_leap(year):', '    return year % 4 == 0'),
+      ],
+      correct: 1,
+      tests: ['print(is_leap(2024), is_leap(2023))', 'print(is_leap(1900))', 'print(is_leap(2000))'],
+      ref: 'import calendar\ndef is_leap(year):\n    return calendar.isleap(year)',
+      whyWrong: ['Misses the last exception: 2000 was a leap year.', null, 'Misses both exceptions: 1900 was not a leap year.'],
+      moral: 'Every "except" in a rule needs its own test.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cap-longest-word', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const words = r.pick([['pear', 'banana', 'fig'], ['yak', 'giraffe', 'owl'], ['tea', 'coffee', 'water'], ['sun', 'planet', 'star']]);
+    return {
+      title: 'longest should return the longest word. Tap the line with the bug.',
+      lines: ['def longest(words):', '    best = ""', '    for w in words:', '        if w > best:', '            best = w', '    return best', '', `print(longest([${r.shuffle(words).map((w) => `"${w}"`).join(', ')}]))`],
+      bugLine: 3, fix: '        if len(w) > len(best):', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `w > best compares words in dictionary order, not by length, so it finds the word that comes last alphabetically: ${buggy} instead of ${fixed}.`,
+      moral: 'Say what you are comparing: the words, or their lengths.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cap-order-total', concept: 'capstone', concepts: ['functions', 'variables', 'loops'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const items = [[r.int(2, 9), r.int(2, 4)], [r.int(10, 19), r.int(1, 3)], [r.int(3, 8), r.int(2, 5)]];
+    return {
+      title: 'order_total should add up price × quantity for every item. Tap the line with the bug.',
+      lines: ['def line_total(price, qty):', '    return price * qty', '', 'def order_total(items):', '    total = 0', '    for price, qty in items:', '        total = line_total(price, qty)', '    return total', '', `print(order_total([${items.map(([p, q]) => `(${p}, ${q})`).join(', ')}]))`],
+      bugLine: 6, fix: '        total += line_total(price, qty)', symptomLine: 9,
+      explain: ({ buggy, fixed }) => `= replaces the total each time, so only the last item survives: ${buggy}. += adds each line to the total: ${fixed}.`,
+      moral: 'A running total adds; plain = starts over.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cap-longest-streak', concept: 'capstone', concepts: ['loops', 'conditionals', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const run = r.int(3, 4);
+    const days = [r.int(1, 9), 0, ...Array.from({ length: run }, () => r.int(1, 9)), 0, r.int(1, 9)];
+    return {
+      title: 'longest_streak should return the longest run of rainy days (more than 0 mm). Tap the line with the bug.',
+      lines: ['def longest_streak(days):', '    best = 0', '    run = 0', '    for d in days:', '        if d > 0:', '            run += 1', '        else:', '            run = 0', '        best = run', '    return best', '', `print(longest_streak([${days.join(', ')}]))`],
+      bugLine: 8, fix: '        best = max(best, run)', symptomLine: 11,
+      explain: ({ buggy, fixed }) => `best is overwritten by the current run on every day, so it ends up as the run at the end of the list, ${buggy}. Keeping the larger of the two gives ${fixed}.`,
+      moral: 'A best-so-far must only ever get better.',
+    };
+  },
+});
+
+add({
+  edition: 4,
+  key: 'cap-best-scores', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const [a, b] = r.shuffle(PEOPLE).slice(0, 2);
+    const [s1, s2, s3] = [r.int(2, 5), r.int(3, 8), r.int(6, 9)];
+    return {
+      title: 'best_scores should keep each player\'s highest score. Tap the line with the bug.',
+      lines: ['def best_scores(games):', '    best = {}', '    for name, score in games:', '        if name not in best:', '            best[name] = score', '    return best', '', `print(best_scores([("${a}", ${s1}), ("${b}", ${s2}), ("${a}", ${s3})]))`],
+      bugLine: 3, fix: '        if name not in best or score > best[name]:', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `It only stores a player's first score, never a better later one, so it prints ${buggy} instead of ${fixed}.`,
+      moral: 'Keeping the best means comparing, not just checking what is already there.',
+    };
+  },
+});
+
 module.exports = { TEMPLATES: T, NAMES, ITEMS, PEOPLE, show };
