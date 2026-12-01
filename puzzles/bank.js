@@ -2,7 +2,7 @@
 window.CODEFABLES_BANK = {
  "game": "CodeFables",
  "seed": "codefables-v1",
- "generator": "build-bank.js v4",
+ "generator": "build-bank.js v5",
  "firstDay": "2026-11-23",
  "daily": [
   {
@@ -4361,6 +4361,896 @@ window.CODEFABLES_BANK = {
    "date": "2027-03-28",
    "serial": 126,
    "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0127",
+   "template": "var-float-sum",
+   "type": "trace",
+   "concept": "variables",
+   "title": "What does this print?",
+   "moral": "Never test decimal results with ==: allow a small tolerance.",
+   "level": 1,
+   "code": "x = 0.1 + 0.2\nprint(x == 0.3)",
+   "choices": [
+    "0.30000000000000004",
+    "0.3",
+    "True",
+    "False"
+   ],
+   "answer": 3,
+   "explanation": "Most decimal fractions can't be stored exactly in binary, so 0.1 + 0.2 comes out a tiny bit off 0.3, and == compares exactly. It prints False.",
+   "difficultyInputs": {
+    "lines": 2,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.1,
+   "date": "2027-03-29",
+   "capstone": false,
+   "serial": 127,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0128",
+   "template": "cond-ternary",
+   "type": "trace",
+   "concept": "conditionals",
+   "title": "What does this print?",
+   "moral": "In a one-line if, the result comes first and the test sits in the middle.",
+   "level": 1,
+   "code": "n = 6\nlabel = \"even\" if n % 2 == 0 else \"odd\"\nprint(n, label)",
+   "choices": [
+    "6 even",
+    "0 even",
+    "6 odd",
+    "even"
+   ],
+   "answer": 0,
+   "explanation": "The value before if is used when the test is true, the value after else when it is false. 6 % 2 is 0, so it prints 6 even.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.35,
+   "date": "2027-03-30",
+   "capstone": false,
+   "serial": 128,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0129",
+   "template": "var-round-half",
+   "type": "trace",
+   "concept": "variables",
+   "title": "What does this print?",
+   "moral": "round() sends halves to the even number, not always up.",
+   "level": 2,
+   "code": "a = round(6.5)\nb = round(7.5)\nprint(a, b)",
+   "choices": [
+    "6.5 7.5",
+    "6 8",
+    "6 7",
+    "7 8"
+   ],
+   "answer": 1,
+   "explanation": "Python rounds a number exactly halfway between two whole numbers to the even one, so 6.5 and 7.5 don't both go up. It prints 6 8.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.35,
+   "date": "2027-03-31",
+   "capstone": false,
+   "serial": 129,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0130",
+   "template": "cond-not-and",
+   "type": "trace",
+   "concept": "conditionals",
+   "title": "What does this print?",
+   "moral": "\"not both\" is not the same as \"neither\".",
+   "level": 2,
+   "code": "a = False\nb = True\nprint(not (a and b), not a and not b)",
+   "choices": [
+    "False False",
+    "True True",
+    "False True",
+    "True False"
+   ],
+   "answer": 3,
+   "explanation": "a and b is False, so not (a and b) is True. But not a and not b needs both to be False, and one is True. It prints True False.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.35,
+   "date": "2027-04-01",
+   "capstone": false,
+   "serial": 130,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0131",
+   "template": "var-int-division",
+   "type": "trace",
+   "concept": "variables",
+   "title": "What does this print?",
+   "moral": "Know which division you asked for.",
+   "level": 3,
+   "code": "pizza_slices = 23\npeople = 2\neach = pizza_slices // people\nleft = pizza_slices % people\nprint(each, left)",
+   "choices": [
+    "11 0",
+    "12 1",
+    "11 1",
+    "11.5 0"
+   ],
+   "answer": 2,
+   "explanation": "// divides and drops the fraction, and % gives the remainder, so it prints 11 1.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 4.85,
+   "date": "2027-04-02",
+   "capstone": false,
+   "serial": 131,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0132",
+   "template": "judge-title-case",
+   "type": "pick",
+   "concept": "judge",
+   "title": "Three AI suggestions for title(s), which capitalizes the first letter of every word. Which one is correct?",
+   "moral": "One-word tests can't tell \"first letter\" from \"first letter of each word\".",
+   "level": 2,
+   "choices": [
+    "def title(s):\n    return s.upper()",
+    "def title(s):\n    return s.capitalize()",
+    "def title(s):\n    return \" \".join(w[0].upper() + w[1:] for w in s.split())"
+   ],
+   "answer": 2,
+   "explanation": "C is correct. A: upper() capitalizes every letter, not just the first of each word. B: capitalize() changes only the very first letter of the whole text.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 0,
+    "type": 1,
+    "level": 2
+   },
+   "difficulty": 5.7,
+   "date": "2027-04-03",
+   "capstone": false,
+   "serial": 132,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0133",
+   "template": "cap-count-vowels",
+   "type": "bug",
+   "concept": "capstone",
+   "title": "count_vowels should count the vowels (a, e, i, o, u), capitals included. Tap the line with the bug.",
+   "moral": "Text comparisons care about capitals: decide what to do with them.",
+   "level": 3,
+   "lines": [
+    "def count_vowels(text):",
+    "    n = 0",
+    "    for c in text:",
+    "        if c in \"aeiou\":",
+    "            n += 1",
+    "    return n",
+    "",
+    "print(count_vowels(\"Ice cream\"))"
+   ],
+   "answer": 3,
+   "fix": "if c.lower() in \"aeiou\":",
+   "explanation": "\"aeiou\" holds only small letters, so the capital I isn't counted: 3 instead of 4.",
+   "distance": 4,
+   "difficultyInputs": {
+    "lines": 7,
+    "concepts": 3,
+    "nesting": 3,
+    "distance": 4,
+    "type": 0.5,
+    "level": 3
+   },
+   "difficulty": 12.15,
+   "capstone": true,
+   "date": "2027-04-04",
+   "serial": 133,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0134",
+   "template": "fn-argument-order",
+   "type": "trace",
+   "concept": "functions",
+   "title": "What does this print?",
+   "moral": "Names beat positions when you want to be sure.",
+   "level": 1,
+   "code": "def describe(width, height):\n    return f\"{width} wide, {height} tall\"\n\nprint(describe(height=10, width=3))",
+   "choices": [
+    "width wide, height tall",
+    "3, 10",
+    "10 wide, 3 tall",
+    "3 wide, 10 tall"
+   ],
+   "answer": 3,
+   "explanation": "Named arguments go to the matching parameter wherever they appear, so it prints 3 wide, 10 tall.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.85,
+   "date": "2027-04-05",
+   "capstone": false,
+   "serial": 134,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0135",
+   "template": "loop-enumerate-last",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "Positions start at 0, so the last one is one less than the length.",
+   "level": 1,
+   "code": "last = 0\nfor i, c in enumerate(\"river\"):\n    last = i\nprint(last)",
+   "choices": [
+    "5",
+    "r",
+    "4",
+    "0"
+   ],
+   "answer": 2,
+   "explanation": "enumerate counts from 0, so the last of the 5 letters has position 4. It prints 4.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 3.1,
+   "date": "2027-04-06",
+   "capstone": false,
+   "serial": 135,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0136",
+   "template": "fn-default-fixed",
+   "type": "trace",
+   "concept": "functions",
+   "title": "What does this print?",
+   "moral": "Defaults are set when the function is defined, not when it is called.",
+   "level": 2,
+   "code": "rate = 3\ndef scale(x, r=rate):\n    return x * r\n\nrate = 10\nprint(scale(5))",
+   "choices": [
+    "15",
+    "5",
+    "8",
+    "50"
+   ],
+   "answer": 0,
+   "explanation": "A default value is worked out once, when def runs, while rate is still 3. Changing rate later doesn't change it, so it prints 15.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 4.35,
+   "date": "2027-04-07",
+   "capstone": false,
+   "serial": 136,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0137",
+   "template": "judge-safe-divide",
+   "type": "pick",
+   "concept": "judge",
+   "title": "Three AI suggestions for divide(a, b), a divided by b, or None when b is 0. Which one is correct?",
+   "moral": "Test a division that doesn't come out even, and the zero case.",
+   "level": 2,
+   "choices": [
+    "def divide(a, b):\n    return a / b if b != 0 else None",
+    "def divide(a, b):\n    if b == 0:\n        return 0\n    return a / b",
+    "def divide(a, b):\n    return a // b if b != 0 else None"
+   ],
+   "answer": 0,
+   "explanation": "A is correct. B: Returns 0 for division by zero, which looks like a real answer. C: // throws away the fraction: 7 // 2 is 3, not 3.5.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 1,
+    "level": 2
+   },
+   "difficulty": 5.1,
+   "date": "2027-04-08",
+   "capstone": false,
+   "serial": 137,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0138",
+   "template": "loop-continue",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "continue skips one pass; break ends the loop.",
+   "level": 2,
+   "code": "total = 0\nfor n in range(1, 9):\n    if n % 3 == 0:\n        continue\n    total += n\nprint(total)",
+   "choices": [
+    "9",
+    "36",
+    "27",
+    "3"
+   ],
+   "answer": 2,
+   "explanation": "continue skips the rest of one pass, not the whole loop: every number from 1 to 8 is added except the multiples of 3. It prints 27.",
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 2,
+    "nesting": 2,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 5.7,
+   "date": "2027-04-09",
+   "capstone": false,
+   "serial": 138,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0139",
+   "template": "fn-mutate-arg",
+   "type": "trace",
+   "concept": "functions",
+   "title": "What does this print?",
+   "moral": "A function can change a list you pass it.",
+   "level": 3,
+   "code": "def add_bonus(scores):\n    scores.append(10)\n    return len(scores)\n\ns = [5, 1, 4]\nk = add_bonus(s)\nprint(len(s), k)",
+   "choices": [
+    "4 3",
+    "3 3",
+    "3 4",
+    "4 4"
+   ],
+   "answer": 3,
+   "explanation": "scores and s are two names for the same list, so the append inside the function changes s too. It prints 4 4.",
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 6.2,
+   "date": "2027-04-10",
+   "capstone": false,
+   "serial": 139,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0140",
+   "template": "cap-warmest",
+   "type": "bug",
+   "concept": "capstone",
+   "title": "warmest should return the highest temperature in a list. Tap the line with the bug.",
+   "moral": "Start a best-so-far from real data, not a guess.",
+   "level": 3,
+   "lines": [
+    "def warmest(temps):",
+    "    best = 0",
+    "    for t in temps:",
+    "        if t > best:",
+    "            best = t",
+    "    return best",
+    "",
+    "print(warmest([-8, -3, -10]))"
+   ],
+   "answer": 1,
+   "fix": "best = temps[0]",
+   "explanation": "Starting at 0 works only if some temperature is above 0. On a day below freezing none is, so it prints 0 instead of -3.",
+   "distance": 6,
+   "difficultyInputs": {
+    "lines": 7,
+    "concepts": 4,
+    "nesting": 3,
+    "distance": 6,
+    "type": 0.5,
+    "level": 3
+   },
+   "difficulty": 14.05,
+   "capstone": true,
+   "date": "2027-04-11",
+   "serial": 140,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0141",
+   "template": "str-split-count",
+   "type": "trace",
+   "concept": "lists",
+   "title": "What does this print?",
+   "moral": "Splitting turns a sentence into a list you can count.",
+   "level": 1,
+   "code": "sentence = \"sun box red cat red\"\nwords = sentence.split()\nprint(words.count(\"red\"), len(words))",
+   "choices": [
+    "1 5",
+    "2 5",
+    "2 4",
+    "2 19"
+   ],
+   "answer": 1,
+   "explanation": "split() makes a list of the 5 words; \"red\" appears in it twice. It prints 2 5.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.35,
+   "date": "2027-04-12",
+   "capstone": false,
+   "serial": 141,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0142",
+   "template": "list-pop-ends",
+   "type": "trace",
+   "concept": "lists",
+   "title": "What does this print?",
+   "moral": "pop takes from the end unless you say where.",
+   "level": 2,
+   "code": "names = [\"Hana\", \"Gus\", \"Ben\", \"Ana\"]\na = names.pop()\nb = names.pop(0)\nprint(a, b, len(names))",
+   "choices": [
+    "Ana Hana 2",
+    "Hana Ana 2",
+    "Ana Hana 4",
+    "Ana Ben 2"
+   ],
+   "answer": 0,
+   "explanation": "pop() with nothing takes the last item and pop(0) the first; each removes it, so two items are left. It prints Ana Hana 2.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.6,
+   "date": "2027-04-13",
+   "capstone": false,
+   "serial": 142,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0143",
+   "template": "list-repeat-rows",
+   "type": "trace",
+   "concept": "lists",
+   "title": "What does this print?",
+   "moral": "Repeating a list of lists repeats one inner list: build each row on its own.",
+   "level": 3,
+   "code": "grid = [[0] * 2] * 2\ngrid[0][0] = 7\nprint(grid)",
+   "choices": [
+    "[[0, 0], [0, 0]]",
+    "[[7, 7], [7, 7]]",
+    "[[7, 0], [0, 0]]",
+    "[[7, 0], [7, 0]]"
+   ],
+   "answer": 3,
+   "explanation": "* 2 on the outer list copies the reference to one row, not the row itself, so both rows are the same list. Changing one changes \"both\": it prints [[7, 0], [7, 0]].",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 4.35,
+   "date": "2027-04-14",
+   "capstone": false,
+   "serial": 143,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0144",
+   "template": "cond-two-ifs",
+   "type": "trace",
+   "concept": "conditionals",
+   "title": "What does this print?",
+   "moral": "Separate ifs all get their turn; only elif stops at the first match.",
+   "level": 2,
+   "code": "score = 94\nresult = \"fail\"\nif score > 50:\n    result = \"pass\"\nif score > 80:\n    result = \"great\"\nprint(result)",
+   "choices": [
+    "pass great",
+    "pass",
+    "great",
+    "fail"
+   ],
+   "answer": 2,
+   "explanation": "These are two separate ifs, not if-elif, so both run for 94: the second one overwrites the first. It prints great.",
+   "difficultyInputs": {
+    "lines": 7,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 4.85,
+   "date": "2027-04-15",
+   "capstone": false,
+   "serial": 144,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0145",
+   "template": "cond-boundary",
+   "type": "bug",
+   "concept": "conditionals",
+   "title": "A score of 80 or more earns B. Tap the line with the bug.",
+   "moral": "Test the boundary; that is where the bugs live.",
+   "level": 1,
+   "lines": [
+    "def grade(score):",
+    "    if score > 80:",
+    "        return \"B\"",
+    "    return \"C\"",
+    "",
+    "print(grade(80))"
+   ],
+   "answer": 1,
+   "fix": "if score >= 80:",
+   "explanation": "A score of exactly 80 is not greater than 80, so it gets C. Using >= gives B.",
+   "distance": 4,
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 2,
+    "nesting": 2,
+    "distance": 4,
+    "type": 0.5,
+    "level": 1
+   },
+   "difficulty": 5.55,
+   "date": "2027-04-16",
+   "capstone": false,
+   "serial": 145,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0146",
+   "template": "judge-min-index",
+   "type": "pick",
+   "concept": "judge",
+   "title": "Three AI suggestions for min_index(nums), the position of the smallest number. Which one is correct?",
+   "moral": "A position and a value are different answers: check which one you got.",
+   "level": 3,
+   "choices": [
+    "def min_index(nums):\n    return nums.index(min(nums))",
+    "def min_index(nums):\n    best = 0\n    for i in range(1, len(nums)):\n        if nums[i] > nums[best]:\n            best = i\n    return best",
+    "def min_index(nums):\n    return min(nums)"
+   ],
+   "answer": 0,
+   "explanation": "A is correct. B: The comparison is backward, so it finds the largest number. C: Returns the smallest number itself, not its position.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 0,
+    "type": 1,
+    "level": 3
+   },
+   "difficulty": 6.7,
+   "date": "2027-04-17",
+   "capstone": false,
+   "serial": 146,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0147",
+   "template": "cap-word-counts",
+   "type": "bug",
+   "concept": "capstone",
+   "title": "tally should count how many times each name appears. Tap the line with the bug.",
+   "moral": "A count adds to what was there before.",
+   "level": 3,
+   "lines": [
+    "def tally(names):",
+    "    counts = {}",
+    "    for n in names:",
+    "        counts[n] = 1",
+    "    return counts",
+    "",
+    "print(tally([\"Fay\", \"Ana\", \"Fay\", \"Fay\"]))"
+   ],
+   "answer": 3,
+   "fix": "counts[n] = counts.get(n, 0) + 1",
+   "explanation": "Setting the count to 1 forgets every earlier time the name was seen, so it prints {'Fay': 1, 'Ana': 1} instead of {'Fay': 3, 'Ana': 1}.",
+   "distance": 3,
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 3,
+    "nesting": 2,
+    "distance": 3,
+    "type": 0.5,
+    "level": 3
+   },
+   "difficulty": 11.25,
+   "capstone": true,
+   "date": "2027-04-18",
+   "serial": 147,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0148",
+   "template": "list-index-last",
+   "type": "bug",
+   "concept": "lists",
+   "title": "This should print the last name in the list. Tap the line with the bug.",
+   "moral": "Counting starts at zero; the last index is one less than the length.",
+   "level": 1,
+   "lines": [
+    "names = [\"Gus\", \"Hana\", \"Ben\", \"Chen\"]",
+    "last = names[len(names)]",
+    "print(last)"
+   ],
+   "answer": 1,
+   "fix": "last = names[len(names) - 1]",
+   "explanation": "Indexes start at 0, so the last one is len(names) - 1. names[len(names)] raises IndexError; the fix prints Chen.",
+   "distance": 1,
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 1,
+    "type": 0.5,
+    "level": 1
+   },
+   "difficulty": 3,
+   "date": "2027-04-19",
+   "capstone": false,
+   "serial": 148,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0149",
+   "template": "loop-count-runs",
+   "type": "trace",
+   "concept": "loops",
+   "title": "How many times does the loop body run? What does this print?",
+   "moral": "Write out the first few values; do not guess the count.",
+   "level": 1,
+   "code": "count = 0\nfor i in range(2, 12, 2):\n    count += 1\nprint(count)",
+   "choices": [
+    "4",
+    "5",
+    "10",
+    "6"
+   ],
+   "answer": 1,
+   "explanation": "i takes the values 2, 4, 6, 8, 10, stopping before 12: 5 times.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 3.1,
+   "date": "2027-04-20",
+   "capstone": false,
+   "serial": 149,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0150",
+   "template": "loop-change-counter",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "Changing a for loop's variable doesn't change how many times it runs.",
+   "level": 3,
+   "code": "count = 0\nfor i in range(5):\n    i += 2\n    count += 1\nprint(count)",
+   "choices": [
+    "7",
+    "5",
+    "2",
+    "3"
+   ],
+   "answer": 1,
+   "explanation": "range hands the loop the next number on every pass, whatever the body did to i, so the loop still runs 5 times. It prints 5.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 5.35,
+   "date": "2027-04-21",
+   "capstone": false,
+   "serial": 150,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0151",
+   "template": "loop-reset-inside",
+   "type": "bug",
+   "concept": "loops",
+   "title": "This should add up the list. Tap the line with the bug.",
+   "moral": "Ask what each line does on the second trip, not just the first.",
+   "level": 2,
+   "lines": [
+    "numbers = [8, 7, 3, 3]",
+    "for n in numbers:",
+    "    total = 0",
+    "    total += n",
+    "print(total)"
+   ],
+   "answer": 2,
+   "fix": "total = 0",
+   "fixNote": "Set total = 0 once, before the loop.",
+   "explanation": "total is set back to 0 on every trip, so only the last number survives: 3. Starting total before the loop gives 21.",
+   "distance": 2,
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 2,
+    "type": 0.5,
+    "level": 2
+   },
+   "difficulty": 5.75,
+   "date": "2027-04-22",
+   "capstone": false,
+   "serial": 151,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0152",
+   "template": "judge-is-sorted",
+   "type": "pick",
+   "concept": "judge",
+   "title": "Three AI suggestions for is_sorted(xs), whether a list is in increasing order (equal neighbors allowed). Which one is correct?",
+   "moral": "Put the out-of-order part in the middle, where only a real check finds it.",
+   "level": 3,
+   "choices": [
+    "def is_sorted(xs):\n    return xs[0] <= xs[-1]",
+    "def is_sorted(xs):\n    return xs == sorted(xs, reverse=True)",
+    "def is_sorted(xs):\n    return all(xs[i] <= xs[i + 1] for i in range(len(xs) - 1))"
+   ],
+   "answer": 2,
+   "explanation": "C is correct. A: Compares only the ends; the middle can be in any order. B: Checks for decreasing order, the wrong way round.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 0,
+    "type": 1,
+    "level": 3
+   },
+   "difficulty": 6.95,
+   "date": "2027-04-23",
+   "capstone": false,
+   "serial": 152,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0153",
+   "template": "list-average-empty",
+   "type": "bug",
+   "concept": "lists",
+   "title": "average should return 0 for an empty list. Tap the line with the bug.",
+   "moral": "Ask about empty before you divide.",
+   "level": 2,
+   "lines": [
+    "def average(values):",
+    "    if values == None:",
+    "        return 0",
+    "    return sum(values) / len(values)",
+    "",
+    "print(average([2, 2]))",
+    "print(average([]))"
+   ],
+   "answer": 1,
+   "fix": "if len(values) == 0:",
+   "explanation": "The first call works, but an empty list is not None, so the guard never fires and dividing by len([]) = 0 raises ZeroDivisionError. The check should be len(values) == 0.",
+   "distance": 5,
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 3,
+    "nesting": 2,
+    "distance": 5,
+    "type": 0.5,
+    "level": 2
+   },
+   "difficulty": 7.55,
+   "date": "2027-04-24",
+   "capstone": false,
+   "serial": 153,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-d-0154",
+   "template": "cap-checkout",
+   "type": "bug",
+   "concept": "capstone",
+   "title": "checkout should take 10 off, once, when the order totals more than 50. Tap the line with the bug.",
+   "moral": "Code inside a loop runs every pass: put once-only steps after it.",
+   "level": 3,
+   "lines": [
+    "def checkout(prices):",
+    "    total = 0",
+    "    for p in prices:",
+    "        total += p",
+    "        if total > 50:",
+    "            total -= 10",
+    "    return total",
+    "",
+    "print(checkout([31, 28, 16]))"
+   ],
+   "answer": 4,
+   "fix": "if total > 50:",
+   "explanation": "The check sits inside the loop, so the discount is taken again on every pass after the total passes 50: 55 instead of 65. Checking once, after the loop, gives the right total.",
+   "distance": 4,
+   "difficultyInputs": {
+    "lines": 8,
+    "concepts": 4,
+    "nesting": 3,
+    "distance": 4,
+    "type": 0.5,
+    "level": 3
+   },
+   "difficulty": 14,
+   "capstone": true,
+   "date": "2027-04-25",
+   "serial": 154,
+   "puzzleVersion": 1
   }
  ],
  "unlimited": [
@@ -7644,6 +8534,325 @@ window.CODEFABLES_BANK = {
    },
    "difficulty": 3.35,
    "serial": 113,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0114",
+   "template": "var-float-sum",
+   "type": "trace",
+   "concept": "variables",
+   "title": "What does this print?",
+   "moral": "Never test decimal results with ==: allow a small tolerance.",
+   "level": 1,
+   "code": "x = 0.2 + 0.4\nprint(x == 0.6)",
+   "choices": [
+    "0.6",
+    "0.6000000000000001",
+    "False",
+    "True"
+   ],
+   "answer": 2,
+   "explanation": "Most decimal fractions can't be stored exactly in binary, so 0.2 + 0.4 comes out a tiny bit off 0.6, and == compares exactly. It prints False.",
+   "difficultyInputs": {
+    "lines": 2,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.1,
+   "serial": 114,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0115",
+   "template": "var-round-half",
+   "type": "trace",
+   "concept": "variables",
+   "title": "What does this print?",
+   "moral": "round() sends halves to the even number, not always up.",
+   "level": 2,
+   "code": "a = round(0.5)\nb = round(1.5)\nprint(a, b)",
+   "choices": [
+    "0.5 1.5",
+    "1 2",
+    "0 1",
+    "0 2"
+   ],
+   "answer": 3,
+   "explanation": "Python rounds a number exactly halfway between two whole numbers to the even one, so 0.5 and 1.5 don't both go up. It prints 0 2.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.35,
+   "serial": 115,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0116",
+   "template": "cond-ternary",
+   "type": "trace",
+   "concept": "conditionals",
+   "title": "What does this print?",
+   "moral": "In a one-line if, the result comes first and the test sits in the middle.",
+   "level": 1,
+   "code": "n = 8\nlabel = \"even\" if n % 2 == 0 else \"odd\"\nprint(n, label)",
+   "choices": [
+    "8 odd",
+    "even",
+    "0 even",
+    "8 even"
+   ],
+   "answer": 3,
+   "explanation": "The value before if is used when the test is true, the value after else when it is false. 8 % 2 is 0, so it prints 8 even.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 2.35,
+   "serial": 116,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0117",
+   "template": "cond-not-and",
+   "type": "trace",
+   "concept": "conditionals",
+   "title": "What does this print?",
+   "moral": "\"not both\" is not the same as \"neither\".",
+   "level": 2,
+   "code": "a = True\nb = False\nprint(not (a and b), not a and not b)",
+   "choices": [
+    "True True",
+    "False True",
+    "True False",
+    "False False"
+   ],
+   "answer": 2,
+   "explanation": "a and b is False, so not (a and b) is True. But not a and not b needs both to be False, and one is True. It prints True False.",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.35,
+   "serial": 117,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0118",
+   "template": "loop-enumerate-last",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "Positions start at 0, so the last one is one less than the length.",
+   "level": 1,
+   "code": "last = 0\nfor i, c in enumerate(\"river\"):\n    last = i\nprint(last)",
+   "choices": [
+    "4",
+    "r",
+    "5",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "enumerate counts from 0, so the last of the 5 letters has position 4. It prints 4.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 1
+   },
+   "difficulty": 3.1,
+   "serial": 118,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0119",
+   "template": "loop-continue",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "continue skips one pass; break ends the loop.",
+   "level": 2,
+   "code": "total = 0\nfor n in range(1, 8):\n    if n % 3 == 0:\n        continue\n    total += n\nprint(total)",
+   "choices": [
+    "19",
+    "3",
+    "28",
+    "9"
+   ],
+   "answer": 0,
+   "explanation": "continue skips the rest of one pass, not the whole loop: every number from 1 to 7 is added except the multiples of 3. It prints 19.",
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 2,
+    "nesting": 2,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 5.7,
+   "serial": 119,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0120",
+   "template": "loop-change-counter",
+   "type": "trace",
+   "concept": "loops",
+   "title": "What does this print?",
+   "moral": "Changing a for loop's variable doesn't change how many times it runs.",
+   "level": 3,
+   "code": "count = 0\nfor i in range(5):\n    i += 2\n    count += 1\nprint(count)",
+   "choices": [
+    "2",
+    "7",
+    "5",
+    "3"
+   ],
+   "answer": 2,
+   "explanation": "range hands the loop the next number on every pass, whatever the body did to i, so the loop still runs 5 times. It prints 5.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 5.35,
+   "serial": 120,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0121",
+   "template": "fn-default-fixed",
+   "type": "trace",
+   "concept": "functions",
+   "title": "What does this print?",
+   "moral": "Defaults are set when the function is defined, not when it is called.",
+   "level": 2,
+   "code": "rate = 3\ndef scale(x, r=rate):\n    return x * r\n\nrate = 10\nprint(scale(3))",
+   "choices": [
+    "30",
+    "6",
+    "3",
+    "9"
+   ],
+   "answer": 3,
+   "explanation": "A default value is worked out once, when def runs, while rate is still 3. Changing rate later doesn't change it, so it prints 9.",
+   "difficultyInputs": {
+    "lines": 5,
+    "concepts": 1,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 4.35,
+   "serial": 121,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0122",
+   "template": "fn-mutate-arg",
+   "type": "trace",
+   "concept": "functions",
+   "title": "What does this print?",
+   "moral": "A function can change a list you pass it.",
+   "level": 3,
+   "code": "def add_bonus(scores):\n    scores.append(10)\n    return len(scores)\n\ns = [1, 9, 5, 3]\nk = add_bonus(s)\nprint(len(s), k)",
+   "choices": [
+    "4 4",
+    "5 5",
+    "4 5",
+    "5 4"
+   ],
+   "answer": 1,
+   "explanation": "scores and s are two names for the same list, so the append inside the function changes s too. It prints 5 5.",
+   "difficultyInputs": {
+    "lines": 6,
+    "concepts": 2,
+    "nesting": 1,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 6.2,
+   "serial": 122,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0123",
+   "template": "list-pop-ends",
+   "type": "trace",
+   "concept": "lists",
+   "title": "What does this print?",
+   "moral": "pop takes from the end unless you say where.",
+   "level": 2,
+   "code": "names = [\"Fay\", \"Ana\", \"Eli\", \"Dara\"]\na = names.pop()\nb = names.pop(0)\nprint(a, b, len(names))",
+   "choices": [
+    "Dara Fay 2",
+    "Dara Fay 4",
+    "Dara Eli 2",
+    "Fay Dara 2"
+   ],
+   "answer": 0,
+   "explanation": "pop() with nothing takes the last item and pop(0) the first; each removes it, so two items are left. It prints Dara Fay 2.",
+   "difficultyInputs": {
+    "lines": 4,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 2
+   },
+   "difficulty": 3.6,
+   "serial": 123,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "cf-u-0124",
+   "template": "list-repeat-rows",
+   "type": "trace",
+   "concept": "lists",
+   "title": "What does this print?",
+   "moral": "Repeating a list of lists repeats one inner list: build each row on its own.",
+   "level": 3,
+   "code": "grid = [[0] * 2] * 2\ngrid[0][0] = 7\nprint(grid)",
+   "choices": [
+    "[[7, 7], [7, 7]]",
+    "[[7, 0], [7, 0]]",
+    "[[7, 0], [0, 0]]",
+    "[[0, 0], [0, 0]]"
+   ],
+   "answer": 1,
+   "explanation": "* 2 on the outer list copies the reference to one row, not the row itself, so both rows are the same list. Changing one changes \"both\": it prints [[7, 0], [7, 0]].",
+   "difficultyInputs": {
+    "lines": 3,
+    "concepts": 1,
+    "nesting": 0,
+    "distance": 0,
+    "type": 0,
+    "level": 3
+   },
+   "difficulty": 4.35,
+   "serial": 124,
    "puzzleVersion": 1
   }
  ]
