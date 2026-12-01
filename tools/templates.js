@@ -1322,4 +1322,320 @@ add({
   },
 });
 
+// ---------------------------------------------------------------- fifth set (edition 5, 2026-12-01)
+// Four more daily weeks after edition 4's, to keep the bank 13 weeks ahead. Same rules: every
+// printed value comes from running the code.
+
+add({
+  edition: 5,
+  key: 'var-float-sum', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const [a, b, c] = r.pick([['0.1', '0.2', '0.3'], ['0.1', '0.7', '0.8'], ['0.2', '0.4', '0.6']]);
+    return {
+      title: 'What does this print?',
+      code: lines(`x = ${a} + ${b}`, `print(x == ${c})`),
+      mutants: ['print(True)', `print(${c})`, `print(${a} + ${b})`],
+      explain: (out) => `Most decimal fractions can't be stored exactly in binary, so ${a} + ${b} comes out a tiny bit off ${c}, and == compares exactly. It prints ${out}.`,
+      moral: 'Never test decimal results with ==: allow a small tolerance.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'var-round-half', concept: 'variables', type: 'trace', level: 2,
+  make(r) {
+    const [a, b] = r.pick([[0.5, 1.5], [2.5, 3.5], [4.5, 5.5], [6.5, 7.5]]);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = round(${a})`, `b = round(${b})`, 'print(a, b)'),
+      mutants: [`print(${a + 0.5}, ${b + 0.5})`, `print(${a - 0.5}, ${b - 0.5})`, `print(${a}, ${b})`],
+      explain: (out) => `Python rounds a number exactly halfway between two whole numbers to the even one, so ${a} and ${b} don't both go up. It prints ${out}.`,
+      moral: 'round() sends halves to the even number, not always up.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cond-ternary', concept: 'conditionals', type: 'trace', level: 1,
+  make(r) {
+    const n = r.int(3, 9);
+    return {
+      title: 'What does this print?',
+      code: lines(`n = ${n}`, 'label = "even" if n % 2 == 0 else "odd"', 'print(n, label)'),
+      mutants: [`print(${n}, "${n % 2 ? 'even' : 'odd'}")`, `print(${n % 2}, "${n % 2 ? 'odd' : 'even'}")`, `print("${n % 2 ? 'odd' : 'even'}")`],
+      explain: (out) => `The value before if is used when the test is true, the value after else when it is false. ${n} % 2 is ${n % 2}, so it prints ${out}.`,
+      moral: 'In a one-line if, the result comes first and the test sits in the middle.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cond-not-and', concept: 'conditionals', type: 'trace', level: 2,
+  make(r) {
+    const [a, b] = r.pick([['True', 'False'], ['False', 'True']]);
+    return {
+      title: 'What does this print?',
+      code: lines(`a = ${a}`, `b = ${b}`, 'print(not (a and b), not a and not b)'),
+      mutants: ['print(True, True)', 'print(False, False)', 'print(False, True)'],
+      explain: (out) => `a and b is False, so not (a and b) is True. But not a and not b needs both to be False, and one is True. It prints ${out}.`,
+      moral: '"not both" is not the same as "neither".',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'loop-enumerate-last', concept: 'loops', type: 'trace', level: 1,
+  make(r) {
+    const word = r.pick(['river', 'cloud', 'maple', 'stone', 'tiger', 'lemon', 'plant']);
+    return {
+      title: 'What does this print?',
+      code: lines('last = 0', `for i, c in enumerate("${word}"):`, '    last = i', 'print(last)'),
+      mutants: [`print(${word.length})`, 'print(0)', `print("${word.at(-1)}")`],
+      explain: (out) => `enumerate counts from 0, so the last of the ${word.length} letters has position ${word.length - 1}. It prints ${out}.`,
+      moral: 'Positions start at 0, so the last one is one less than the length.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'loop-continue', concept: 'loops', type: 'trace', level: 2,
+  make(r) {
+    const k = r.int(5, 8);
+    const all = (k * (k + 1)) / 2;
+    const threes = Array.from({ length: k }, (_, i) => i + 1).filter((n) => n % 3 === 0).reduce((s, n) => s + n, 0);
+    return {
+      title: 'What does this print?',
+      code: lines('total = 0', `for n in range(1, ${k + 1}):`, '    if n % 3 == 0:', '        continue', '    total += n', 'print(total)'),
+      mutants: [`print(${all})`, 'print(3)', `print(${threes})`],
+      explain: (out) => `continue skips the rest of one pass, not the whole loop: every number from 1 to ${k} is added except the multiples of 3. It prints ${out}.`,
+      moral: 'continue skips one pass; break ends the loop.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'loop-change-counter', concept: 'loops', type: 'trace', level: 3,
+  make(r) {
+    const n = r.int(4, 7);
+    return {
+      title: 'What does this print?',
+      code: lines('count = 0', `for i in range(${n}):`, '    i += 2', '    count += 1', 'print(count)'),
+      mutants: [`print(${Math.ceil(n / 3)})`, `print(${n + 2})`, `print(${n - 2})`],
+      explain: (out) => `range hands the loop the next number on every pass, whatever the body did to i, so the loop still runs ${n} times. It prints ${out}.`,
+      moral: 'Changing a for loop\'s variable doesn\'t change how many times it runs.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'fn-default-fixed', concept: 'functions', type: 'trace', level: 2,
+  make(r) {
+    const [rate, later, x] = [r.int(2, 4), r.int(10, 12), r.int(3, 6)];
+    return {
+      title: 'What does this print?',
+      code: lines(`rate = ${rate}`, 'def scale(x, r=rate):', '    return x * r', '', `rate = ${later}`, `print(scale(${x}))`),
+      mutants: [`print(${x * later})`, `print(${x})`, `print(${x + rate})`],
+      explain: (out) => `A default value is worked out once, when def runs, while rate is still ${rate}. Changing rate later doesn't change it, so it prints ${out}.`,
+      moral: 'Defaults are set when the function is defined, not when it is called.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'fn-mutate-arg', concept: 'functions', type: 'trace', level: 3,
+  make(r) {
+    const n = r.int(2, 4);
+    const xs = Array.from({ length: n }, () => r.int(1, 9));
+    return {
+      title: 'What does this print?',
+      code: lines('def add_bonus(scores):', '    scores.append(10)', '    return len(scores)', '', `s = [${xs.join(', ')}]`, 'k = add_bonus(s)', 'print(len(s), k)'),
+      mutants: [`print(${n}, ${n + 1})`, `print(${n}, ${n})`, `print(${n + 1}, ${n})`],
+      explain: (out) => `scores and s are two names for the same list, so the append inside the function changes s too. It prints ${out}.`,
+      moral: 'A function can change a list you pass it.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'list-pop-ends', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const xs = r.shuffle(PEOPLE).slice(0, 4);
+    return {
+      title: 'What does this print?',
+      code: lines(`names = [${xs.map((x) => `"${x}"`).join(', ')}]`, 'a = names.pop()', 'b = names.pop(0)', 'print(a, b, len(names))'),
+      mutants: [`print("${xs[0]}", "${xs[3]}", 2)`, `print("${xs[3]}", "${xs[2]}", 2)`, `print("${xs[3]}", "${xs[0]}", 4)`],
+      explain: (out) => `pop() with nothing takes the last item and pop(0) the first; each removes it, so two items are left. It prints ${out}.`,
+      moral: 'pop takes from the end unless you say where.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'list-repeat-rows', concept: 'lists', type: 'trace', level: 3,
+  make(r) {
+    const v = r.int(1, 9);
+    return {
+      title: 'What does this print?',
+      code: lines('grid = [[0] * 2] * 2', `grid[0][0] = ${v}`, 'print(grid)'),
+      mutants: [`print([[${v}, 0], [0, 0]])`, 'print([[0, 0], [0, 0]])', `print([[${v}, ${v}], [${v}, ${v}]])`],
+      explain: (out) => `* 2 on the outer list copies the reference to one row, not the row itself, so both rows are the same list. Changing one changes "both": it prints ${out}.`,
+      moral: 'Repeating a list of lists repeats one inner list: build each row on its own.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'judge-title-case', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for title(s), which capitalizes the first letter of every word. Which one is correct?',
+      candidates: [
+        lines('def title(s):', '    return s.capitalize()'),
+        lines('def title(s):', '    return s.upper()'),
+        lines('def title(s):', '    return " ".join(w[0].upper() + w[1:] for w in s.split())'),
+      ],
+      correct: 2,
+      tests: ['print(title("big red dog"))', 'print(title("hello"))'],
+      ref: 'def title(s):\n    return s.title()',
+      whyWrong: ['capitalize() changes only the very first letter of the whole text.', 'upper() capitalizes every letter, not just the first of each word.', null],
+      moral: 'One-word tests can\'t tell "first letter" from "first letter of each word".',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'judge-safe-divide', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for divide(a, b), a divided by b, or None when b is 0. Which one is correct?',
+      candidates: [
+        lines('def divide(a, b):', '    if b == 0:', '        return 0', '    return a / b'),
+        lines('def divide(a, b):', '    return a / b if b != 0 else None'),
+        lines('def divide(a, b):', '    return a // b if b != 0 else None'),
+      ],
+      correct: 1,
+      tests: ['print(divide(7, 2))', 'print(divide(5, 0))'],
+      ref: 'def divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None',
+      whyWrong: ['Returns 0 for division by zero, which looks like a real answer.', null, '// throws away the fraction: 7 // 2 is 3, not 3.5.'],
+      moral: 'Test a division that doesn\'t come out even, and the zero case.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'judge-min-index', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for min_index(nums), the position of the smallest number. Which one is correct?',
+      candidates: [
+        lines('def min_index(nums):', '    return min(nums)'),
+        lines('def min_index(nums):', '    best = 0', '    for i in range(1, len(nums)):', '        if nums[i] > nums[best]:', '            best = i', '    return best'),
+        lines('def min_index(nums):', '    return nums.index(min(nums))'),
+      ],
+      correct: 2,
+      tests: ['print(min_index([4, 1, 3]))', 'print(min_index([2, 5]))'],
+      ref: 'def min_index(nums):\n    best = 0\n    for i in range(len(nums)):\n        if nums[i] < nums[best]:\n            best = i\n    return best',
+      whyWrong: ['Returns the smallest number itself, not its position.', 'The comparison is backward, so it finds the largest number.', null],
+      moral: 'A position and a value are different answers: check which one you got.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'judge-is-sorted', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for is_sorted(xs), whether a list is in increasing order (equal neighbors allowed). Which one is correct?',
+      candidates: [
+        lines('def is_sorted(xs):', '    return xs[0] <= xs[-1]'),
+        lines('def is_sorted(xs):', '    return all(xs[i] <= xs[i + 1] for i in range(len(xs) - 1))'),
+        lines('def is_sorted(xs):', '    return xs == sorted(xs, reverse=True)'),
+      ],
+      correct: 1,
+      tests: ['print(is_sorted([1, 2, 2, 5]))', 'print(is_sorted([1, 5, 3, 9]))', 'print(is_sorted([4]))'],
+      ref: 'def is_sorted(xs):\n    return xs == sorted(xs)',
+      whyWrong: ['Compares only the ends; the middle can be in any order.', null, 'Checks for decreasing order, the wrong way round.'],
+      moral: 'Put the out-of-order part in the middle, where only a real check finds it.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cap-count-vowels', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const text = r.pick(['Apple pie', 'Ice cream', 'Open door', 'Under eaves', 'Every hour']);
+    return {
+      title: 'count_vowels should count the vowels (a, e, i, o, u), capitals included. Tap the line with the bug.',
+      lines: ['def count_vowels(text):', '    n = 0', '    for c in text:', '        if c in "aeiou":', '            n += 1', '    return n', '', `print(count_vowels("${text}"))`],
+      bugLine: 3, fix: '        if c.lower() in "aeiou":', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `"aeiou" holds only small letters, so the capital ${text[0]} isn't counted: ${buggy} instead of ${fixed}.`,
+      moral: 'Text comparisons care about capitals: decide what to do with them.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cap-warmest', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const temps = [-r.int(5, 9), -r.int(1, 4), -r.int(10, 15)];
+    return {
+      title: 'warmest should return the highest temperature in a list. Tap the line with the bug.',
+      lines: ['def warmest(temps):', '    best = 0', '    for t in temps:', '        if t > best:', '            best = t', '    return best', '', `print(warmest([${r.shuffle(temps).join(', ')}]))`],
+      bugLine: 1, fix: '    best = temps[0]', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `Starting at 0 works only if some temperature is above 0. On a day below freezing none is, so it prints ${buggy} instead of ${fixed}.`,
+      moral: 'Start a best-so-far from real data, not a guess.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cap-word-counts', concept: 'capstone', concepts: ['functions', 'loops', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const [a, b] = r.shuffle(PEOPLE).slice(0, 2);
+    return {
+      title: 'tally should count how many times each name appears. Tap the line with the bug.',
+      lines: ['def tally(names):', '    counts = {}', '    for n in names:', '        counts[n] = 1', '    return counts', '', `print(tally(["${a}", "${b}", "${a}", "${a}"]))`],
+      bugLine: 3, fix: '        counts[n] = counts.get(n, 0) + 1', symptomLine: 6,
+      explain: ({ buggy, fixed }) => `Setting the count to 1 forgets every earlier time the name was seen, so it prints ${buggy} instead of ${fixed}.`,
+      moral: 'A count adds to what was there before.',
+    };
+  },
+});
+
+add({
+  edition: 5,
+  key: 'cap-checkout', concept: 'capstone', concepts: ['functions', 'loops', 'conditionals', 'variables'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const prices = [r.int(30, 40), r.int(25, 30), r.int(15, 25)];
+    return {
+      title: 'checkout should take 10 off, once, when the order totals more than 50. Tap the line with the bug.',
+      lines: ['def checkout(prices):', '    total = 0', '    for p in prices:', '        total += p', '        if total > 50:', '            total -= 10', '    return total', '', `print(checkout([${prices.join(', ')}]))`],
+      bugLine: 4, fix: '    if total > 50:', symptomLine: 8,
+      explain: ({ buggy, fixed }) => `The check sits inside the loop, so the discount is taken again on every pass after the total passes 50: ${buggy} instead of ${fixed}. Checking once, after the loop, gives the right total.`,
+      moral: 'Code inside a loop runs every pass: put once-only steps after it.',
+    };
+  },
+});
+
 module.exports = { TEMPLATES: T, NAMES, ITEMS, PEOPLE, show };

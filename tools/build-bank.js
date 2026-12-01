@@ -82,6 +82,13 @@ const WEEKS_4 = [
   { edition: 4, theme: ['lists', 'loops'], judge: 'judge-flatten', capstone: 'cap-longest-streak' },
   { edition: 4, theme: ['conditionals', 'functions', 'lists'], judge: 'judge-leap-year', capstone: 'cap-best-scores' },
 ];
+// Edition 5 (2026-12-01): four more weeks after edition 4's, new templates first.
+const WEEKS_5 = [
+  { edition: 5, theme: ['variables', 'conditionals'], judge: 'judge-title-case', capstone: 'cap-count-vowels' },
+  { edition: 5, theme: ['loops', 'functions'], judge: 'judge-safe-divide', capstone: 'cap-warmest' },
+  { edition: 5, theme: ['lists', 'conditionals'], judge: 'judge-min-index', capstone: 'cap-word-counts' },
+  { edition: 5, theme: ['functions', 'loops', 'lists'], judge: 'judge-is-sorted', capstone: 'cap-checkout' },
+];
 const REPEAT_AFTER_WEEKS = 4;
 const UNLIMITED = { variables: 11, conditionals: 11, loops: 12, functions: 11, lists: 12 };
 const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-median'];
@@ -89,6 +96,8 @@ const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-med
 const UNLIMITED_2 = { variables: 5, conditionals: 5, loops: 6, functions: 6, lists: 8 };
 // Edition 4 Unlimited puzzles, appended after edition 3's.
 const UNLIMITED_4 = { variables: 2, conditionals: 2, loops: 3, functions: 2, lists: 2 };
+// Edition 5 Unlimited puzzles, appended after edition 4's.
+const UNLIMITED_5 = { variables: 2, conditionals: 2, loops: 3, functions: 2, lists: 2 };
 
 const byKey = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 const ofConcept = (c, edition = 1) => TEMPLATES.filter((t) => t.concept === c && (t.edition ?? 1) <= edition);
@@ -260,9 +269,9 @@ function build() {
   const dailySeen = new Set(); // no two daily puzzles alike, across all weeks
   const addWeek = (week, w) => {
     // Five themed puzzles spread over the week's concepts and levels, plus one judge-the-AI.
-    // Edition 4 weeks put that edition's templates first, so the new ones are used.
+    // Edition 4 and later weeks put that edition's templates first, so the new ones are used.
     let pool = plan.shuffle(week.theme.flatMap((c) => ofConcept(c, week.edition ?? 1)));
-    if (week.edition === 4) pool = [...pool.filter((t) => t.edition === 4), ...pool.filter((t) => t.edition !== 4)];
+    if (week.edition >= 4) pool = [...pool.filter((t) => t.edition === week.edition), ...pool.filter((t) => t.edition !== week.edition)];
     const picked = [];
     for (const level of [1, 1, 2, 2, 3]) {
       const fresh = (x) => !picked.includes(x) && !(lastUsed.has(x.key) && w - lastUsed.get(x.key) <= REPEAT_AFTER_WEEKS);
@@ -314,12 +323,21 @@ function build() {
   }
   unlimited.push(...realize(slots4).map((p) => clean(p, false)).sort(byConcept));
 
+  // Edition 5: four more weeks after edition 4's, and Unlimited puzzles after edition 4's.
+  WEEKS_5.forEach((week, i) => addWeek(week, WEEKS.length + FOLLOWUPS.weeks + WEEKS_4.length + i));
+  const slots5 = [];
+  for (const [concept, count] of Object.entries(UNLIMITED_5)) {
+    const templates = onlyEdition(concept, 5);
+    for (let k = 0; k < count; k++) slots5.push({ template: templates[k % templates.length].key, label: `u5-${concept}-${k}` });
+  }
+  unlimited.push(...realize(slots5).map((p) => clean(p, false)).sort(byConcept));
+
   const number = (list, prefix) => Fables.assignSerials(list).map((p) => {
     const id = `${prefix}-${String(p.serial).padStart(4, '0')}`;
     return { id, ...p, ...(p.parts && { parts: p.parts.map((q, k) => ({ id: `${id}${'abc'[k]}`, ...q })) }) };
   });
   const bank = {
-    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v4', firstDay: FIRST_MONDAY,
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v5', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
   // Puzzle versions: compared with the bank being replaced, a puzzle whose content changed goes up one.
