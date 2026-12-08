@@ -1638,4 +1638,551 @@ add({
   },
 });
 
+// ---------------------------------------------------------------- sixth set (edition 6, 2026-12-08)
+// "Beyond lists": the CS1 topics the first five editions missed, found by mapping a typical CS1
+// course onto the bank (Course Fables dry run). Typed input, string methods, dictionaries, errors
+// and files. A puzzle may give `stdin` (what the user types) and `files` ({name: contents}); the
+// runner feeds and writes them, and the code's comments show them to the player, so these answers
+// are run for real like every other.
+
+// The comment lines that show a file's contents above the code.
+const fileComment = (name, text) => [`# ${name} contains:`, ...text.replace(/\n$/, '').split('\n').map((l) => `#   ${l}`)];
+const typed = (...ls) => `# The user types: ${ls.join(', then ')}`;
+
+// ---- typed input and conversion (variables)
+
+add({
+  edition: 6,
+  key: 'var-input-text', concept: 'variables', type: 'trace', level: 1,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines(typed(a, b), 'a = input()', 'b = input()', 'print(a + b)'),
+      stdin: `${a}\n${b}\n`,
+      mutants: [`print(${a + b})`, `print("${a}", "${b}")`, `print(${a} + "${b}")`],
+      explain: (out) => `input() always hands back text, even when the user types digits. "${a}" + "${b}" joins the text, so it prints ${out}. int(input()) would give numbers to add.`,
+      moral: 'input() gives you text: convert it before you do arithmetic.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'var-int-convert', concept: 'variables', type: 'bug', level: 1,
+  make(r) {
+    const age = r.int(15, 40);
+    return {
+      title: 'This should print the user\'s age next year. Tap the line with the bug.',
+      lines: [typed(age), 'age = input()', 'next_year = age + 1', 'print(next_year)'],
+      stdin: `${age}\n`,
+      bugLine: 2, fix: 'next_year = int(age) + 1', symptomLine: 2,
+      explain: ({ buggy, fixed }) => `age holds the text "${age}", and Python won't add a number to text: ${buggy}. Converting with int() first gives ${fixed}.`,
+      moral: 'Text that looks like a number is still text until you convert it.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'var-int-float-text', concept: 'variables', type: 'trace', level: 2,
+  make(r) {
+    const [w, f] = [r.int(2, 8), r.pick([3, 6, 7, 9])];
+    return {
+      title: 'What does this print?',
+      code: lines(`text = "${w}.${f}"`, 'n = int(float(text))', 'print(n)'),
+      mutants: [`print(${w + 1})`, `print(${w}.${f})`, `print(int("${w}.${f}"))`],
+      explain: (out) => `int("${w}.${f}") on its own would fail, so the text goes through float() first. Then int() drops the fraction without rounding, so it prints ${out}.`,
+      moral: 'int() cuts off the fraction; it does not round.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'var-input-sum-loop', concept: 'variables', type: 'trace', level: 3,
+  make(r) {
+    const xs = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines(typed(...xs), 'total = 0', 'for i in range(3):', '    total += int(input())', 'print(total, i)'),
+      stdin: xs.map((x) => `${x}\n`).join(''),
+      mutants: [`print(${xs.join('')}, 3)`, `print(${xs[0] + xs[1] + xs[2]}, 3)`, `print(${xs[2]}, 2)`],
+      explain: (out) => `Each pass reads the next line the user typed and converts it, so total is ${xs.join(' + ')}. The loop variable ends on its last value, 2, not 3. It prints ${out}.`,
+      moral: 'Each input() reads the next line, and a loop variable keeps its last value.',
+    };
+  },
+});
+
+// ---- string methods (lists and strings)
+
+add({
+  edition: 6,
+  key: 'str-method-new', concept: 'lists', type: 'trace', level: 1,
+  make(r) {
+    const w = r.pick(['river', 'maple', 'cloud', 'tiger', 'lemon']);
+    return {
+      title: 'What does this print?',
+      code: lines(`word = "${w}"`, 'word.upper()', 'print(word)'),
+      mutants: [`print("${w.toUpperCase()}")`, `print("${w[0].toUpperCase()}${w.slice(1)}")`, 'print(None)'],
+      explain: (out) => `upper() makes a new, capitalized string and hands it back, but nothing keeps it. word itself never changes, so it prints ${out}. word = word.upper() would keep it.`,
+      moral: 'String methods hand back a new string: keep it, or it is lost.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'str-find-vs-in', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const [w, miss] = r.pick([['banana', 'x'], ['cherry', 'z'], ['pepper', 'q'], ['window', 'k']]);
+    const hit = w[0];
+    return {
+      title: 'What does this print?',
+      code: lines(`s = "${w}"`, `print(s.find("${miss}"), s.find("${hit}"), "${miss}" in s)`),
+      mutants: [`print(None, 0, False)`, `print(0, 1, False)`, `print(False, True, False)`],
+      explain: (out) => `find() gives the position of the first match, counting from 0, and -1 when there is none; in gives True or False. It prints ${out}.`,
+      moral: 'find() answers "where"; in answers "whether". -1 means not found.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'str-replace-once', concept: 'lists', type: 'trace', level: 2,
+  make(r) {
+    const parts = r.shuffle(['a', 'b', 'c', 'd']).slice(0, 3);
+    const s = parts.join('-');
+    return {
+      title: 'What does this print?',
+      code: lines(`s = "${s}"`, 't = s.replace("-", "", 1)', 'print(s, t)'),
+      mutants: [`print("${parts.join('')}", "${parts.join('')}")`, `print("${s}", "${parts.join('')}")`, `print("${parts[0]}${parts[1]}-${parts[2]}", "${parts[0]}${parts[1]}-${parts[2]}")`],
+      explain: (out) => `The 1 at the end means replace only the first "-". And replace makes a new string, so s is unchanged. It prints ${out}.`,
+      moral: 'replace() changes every match unless you give a count, and never the original.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'str-join-numbers', concept: 'lists', type: 'bug', level: 2,
+  make(r) {
+    const xs = [r.int(1, 9), r.int(10, 30), r.int(31, 60)];
+    return {
+      title: 'This should print the numbers separated by commas. Tap the line with the bug.',
+      lines: [`nums = [${xs.join(', ')}]`, 'text = ", ".join(nums)', 'print(text)'],
+      bugLine: 1, fix: 'text = ", ".join(str(n) for n in nums)', symptomLine: 1,
+      explain: ({ buggy, fixed }) => `join() only joins text, and these are numbers: ${buggy}. Turning each into text first gives ${fixed}.`,
+      moral: 'join() needs strings: convert numbers first.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'str-split-strip', concept: 'lists', type: 'trace', level: 3,
+  make(r) {
+    const [a, b, c] = r.shuffle(PEOPLE).slice(0, 3);
+    return {
+      title: 'What does this print?',
+      code: lines(`line = "${a}, ${b},${c}"`, 'names = line.split(",")', 'print(names)'),
+      mutants: [`print(["${a}", "${b}", "${c}"])`, `print(["${a}, ${b},${c}"])`, `print(["${a}", " ${b},${c}"])`],
+      explain: (out) => `split(",") cuts at every comma and keeps everything else, spaces included. It prints ${out}. Strip each piece to clean them.`,
+      moral: 'split() keeps the spaces next to the separator: strip each piece.',
+    };
+  },
+});
+
+// ---- dictionaries
+
+add({
+  edition: 6,
+  key: 'dict-get-default', concept: 'dicts', type: 'trace', level: 1,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines(`stock = {"pens": ${a}, "books": ${b}}`, 'print(stock.get("cups", 0), stock["pens"])'),
+      mutants: [`print(None, ${a})`, `print(0, "pens")`, 'print(stock["cups"])'.replace('stock', `{"pens": ${a}}`)],
+      explain: (out) => `"cups" isn't a key, so get() hands back the default you gave it, 0, instead of failing. stock["pens"] looks up the value. It prints ${out}.`,
+      moral: 'get(key, default) answers safely when a key might be missing; [key] fails.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'dict-overwrite', concept: 'dicts', type: 'trace', level: 1,
+  make(r) {
+    const [name] = r.shuffle(PEOPLE);
+    const [a, b] = [r.int(2, 5), r.int(6, 9)];
+    return {
+      title: 'What does this print?',
+      code: lines('ages = {}', `ages["${name}"] = ${a}`, `ages["${name}"] = ${b}`, `print(len(ages), ages["${name}"])`),
+      mutants: [`print(2, ${b})`, `print(2, ${a})`, `print(1, ${a})`],
+      explain: (out) => `A dictionary has one value per key. The second assignment replaces the first instead of adding a new entry, so it prints ${out}.`,
+      moral: 'Each key holds one value: assigning again replaces it.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'dict-loop-keys', concept: 'dicts', type: 'trace', level: 2,
+  make(r) {
+    const items = r.shuffle(['tea', 'jam', 'bun', 'egg', 'oat']).slice(0, 3);
+    const prices = items.map(() => r.int(2, 9));
+    const d = `{${items.map((k, i) => `"${k}": ${prices[i]}`).join(', ')}}`;
+    return {
+      title: 'What does this print?',
+      code: lines(`prices = ${d}`, 'for x in prices:', '    print(x)'),
+      mutants: [prices.map((p) => `print(${p})`).join('\n'), items.map((k, i) => `print("${k}", ${prices[i]})`).join('\n'), items.map((k, i) => `print(("${k}", ${prices[i]}))`).join('\n')],
+      explain: (out) => `Looping over a dictionary gives its keys, in the order they were added. For values use prices.values(), for both prices.items(). It prints:\n${out}`,
+      moral: 'A loop over a dictionary walks its keys.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'dict-in-keys', concept: 'dicts', type: 'trace', level: 2,
+  make(r) {
+    const [a, b] = r.shuffle(PEOPLE).slice(0, 2);
+    const age = r.int(18, 40);
+    return {
+      title: 'What does this print?',
+      code: lines(`ages = {"${a}": ${age}, "${b}": ${age + 3}}`, `print(${age} in ages, "${a}" in ages)`),
+      mutants: ['print(True, True)', 'print(True, False)', 'print(False, False)'],
+      explain: (out) => `in checks a dictionary's keys, not its values. ${age} is a value, "${a}" is a key. It prints ${out}. To search values, use ${age} in ages.values().`,
+      moral: 'in looks at the keys of a dictionary, not the values.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'dict-values-sum', concept: 'dicts', type: 'bug', level: 2,
+  make(r) {
+    const items = r.shuffle(['tea', 'jam', 'bun', 'egg']).slice(0, 3);
+    const prices = items.map(() => r.int(2, 9));
+    return {
+      title: 'This should print the total price of the basket. Tap the line with the bug.',
+      lines: [`basket = {${items.map((k, i) => `"${k}": ${prices[i]}`).join(', ')}}`, 'total = 0', 'for item in basket:', '    total += item', 'print(total)'],
+      bugLine: 3, fix: '    total += basket[item]', symptomLine: 3,
+      explain: ({ buggy, fixed }) => `The loop hands over keys, the names, and a name can't be added to a number: ${buggy}. Looking up each price gives ${fixed}.`,
+      moral: 'Loop over keys, then look up the value you need.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'dict-change-while-looping', concept: 'dicts', type: 'trace', level: 3,
+  make(r) {
+    const n = r.int(2, 9);
+    return {
+      title: 'What does this print?',
+      code: lines(`stock = {"pens": 0, "cups": ${n}, "jars": 0}`, 'for k in stock:', '    if stock[k] == 0:', '        del stock[k]', 'print(stock)'),
+      mutants: [`print({"cups": ${n}})`, `print({"cups": ${n}, "jars": 0})`, `print({"pens": 0, "cups": ${n}, "jars": 0})`],
+      explain: (out) => `Python refuses to keep walking a dictionary whose size changed under it, so the loop stops with an error: ${out}. Loop over list(stock) instead, a copy of the keys.`,
+      moral: 'Don\'t add or remove keys while looping over a dictionary: loop over a copy.',
+    };
+  },
+});
+
+// ---- errors and files
+
+add({
+  edition: 6,
+  key: 'err-try-branch', concept: 'files', type: 'trace', level: 1,
+  make(r) {
+    const text = r.pick(['12a', 'seven', '4.5', '3 4']);
+    return {
+      title: 'What does this print?',
+      code: lines(`text = "${text}"`, 'try:', '    n = int(text)', '    print("number", n)', 'except ValueError:', '    print("not a number")', 'print("done")'),
+      mutants: [`print("number", "${text}")\nprint("done")`, 'print("not a number")', `print(int("${text}"))`],
+      explain: (out) => `int("${text}") fails, so Python jumps straight to except and skips the rest of try. The last line runs either way. It prints:\n${out}`,
+      moral: 'When try fails, the rest of try is skipped and except runs.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'err-try-in-loop', concept: 'files', type: 'trace', level: 2,
+  make(r) {
+    const [a, b] = [r.int(2, 9), r.int(2, 9)];
+    const bad = r.pick(['x', 'ten', '-']);
+    return {
+      title: 'What does this print?',
+      code: lines('total = 0', `for t in ["${a}", "${bad}", "${b}"]:`, '    try:', '        total += int(t)', '    except ValueError:', '        print("skipped", t)', 'print(total)'),
+      mutants: [`print("skipped", "${bad}")\nprint(${a})`, `print(${a + b})`, `print(int("${bad}"))`],
+      explain: (out) => `The error on "${bad}" is caught inside the loop, so the loop carries on to "${b}". It prints:\n${out}`,
+      moral: 'Catch the error inside the loop and the loop keeps going.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'err-finally', concept: 'files', type: 'trace', level: 2,
+  make(r) {
+    const n = r.pick([2, 3, 4, 5]);
+    const a = n * r.int(3, 6);
+    return {
+      title: 'What does this print?',
+      code: lines('def share(n):', '    try:', `        return ${a} // n`, '    finally:', '        print("checked")', '', `print(share(${n}))`),
+      mutants: [`print(${a / n})`, `print(${a / n})\nprint("checked")`, 'print("checked")'],
+      explain: (out) => `finally runs on the way out of the function, even after return, so "checked" prints before the caller prints the result. It prints:\n${out}`,
+      moral: 'finally always runs, even when the function returns.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'err-sentinel-zero', concept: 'files', type: 'bug', level: 2,
+  make(r) {
+    const n = r.int(18, 70);
+    return {
+      title: 'parse_age should give None when the text isn\'t a number, so a bad entry can\'t pass for a real age. Tap the line with the bug.',
+      lines: ['def parse_age(text):', '    try:', '        return int(text)', '    except ValueError:', '        return 0', '', `print(parse_age("abc"), parse_age("${n}"))`],
+      bugLine: 4, fix: '        return None', symptomLine: 6,
+      explain: ({ buggy, fixed }) => `Returning 0 for bad text looks like a real (if young) age: ${buggy}. None can't be mistaken for one: ${fixed}.`,
+      moral: 'A failure should look like a failure, not like a real answer.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'file-readlines-newline', concept: 'files', type: 'trace', level: 2,
+  make(r) {
+    const names = r.shuffle(PEOPLE).slice(0, 3);
+    const text = names.map((n) => `${n}\n`).join('');
+    return {
+      title: 'What does this print?',
+      code: lines(...fileComment('names.txt', text), 'with open("names.txt") as f:', '    lines = f.readlines()', 'print(lines)'),
+      files: { 'names.txt': text },
+      mutants: [`print([${names.map((n) => `"${n}"`).join(', ')}])`, `print("${names.join('\\n')}")`, `print(["${names.join('\\n')}"])`],
+      explain: (out) => `Each line read from a file keeps the newline at its end, shown as \\n. It prints ${out}. Strip each line to remove it.`,
+      moral: 'Lines read from a file end with \\n: strip them before you compare.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'file-split-count', concept: 'files', type: 'trace', level: 3,
+  make(r) {
+    const k = r.int(3, 5);
+    const nums = Array.from({ length: k }, () => r.int(10, 99));
+    const text = nums.map((n) => `${n}\n`).join('');
+    return {
+      title: 'What does this print?',
+      code: lines(...fileComment('scores.txt', text), 'with open("scores.txt") as f:', '    parts = f.read().split("\\n")', 'print(len(parts))'),
+      files: { 'scores.txt': text },
+      mutants: [`print(${k})`, `print(${k - 1})`, 'print(1)'],
+      explain: (out) => `The file ends with a newline, so splitting at "\\n" leaves an empty piece after the last one: ${k} numbers and "", so it prints ${out}. splitlines() or a loop over the file avoids it.`,
+      moral: 'A file usually ends with \\n, and split leaves an empty piece after it.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'file-strip-compare', concept: 'files', type: 'bug', level: 2,
+  make(r) {
+    const names = r.shuffle(PEOPLE).slice(0, 3);
+    const text = names.map((n) => `${n}\n`).join('');
+    const pre = fileComment('guests.txt', text);
+    return {
+      title: `This should print "found" when ${names[1]} is on the guest list. Tap the line with the bug.`,
+      lines: [...pre, 'with open("guests.txt") as f:', '    for line in f:', `        if line == "${names[1]}":`, '            print("found")'],
+      files: { 'guests.txt': text },
+      bugLine: pre.length + 2, fix: `        if line.strip() == "${names[1]}":`, symptomLine: pre.length + 3,
+      explain: ({ buggy, fixed }) => `Each line is "${names[1]}\\n", with the newline, which never equals "${names[1]}". It prints ${buggy}; with strip() it prints ${fixed}.`,
+      moral: 'Strip a line from a file before you compare it.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'file-sum-text', concept: 'files', type: 'bug', level: 1,
+  make(r) {
+    const nums = [r.int(2, 20), r.int(2, 20), r.int(2, 20)];
+    const text = nums.map((n) => `${n}\n`).join('');
+    const pre = fileComment('steps.txt', text);
+    return {
+      title: 'This should print the total of the numbers in the file. Tap the line with the bug.',
+      lines: [...pre, 'total = 0', 'with open("steps.txt") as f:', '    for line in f:', '        total += line', 'print(total)'],
+      files: { 'steps.txt': text },
+      bugLine: pre.length + 3, fix: '        total += int(line)', symptomLine: pre.length + 3,
+      explain: ({ buggy, fixed }) => `Everything read from a file is text, and text can't be added to a number: ${buggy}. int(line) converts each line (and ignores its newline), giving ${fixed}.`,
+      moral: 'A file gives you text: convert numbers before you add them.',
+    };
+  },
+});
+
+// ---- judge the AI (edition 6)
+
+add({
+  edition: 6,
+  key: 'judge-word-freq', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for word_counts(words), a dictionary of how many times each word appears. Which one is correct?',
+      candidates: [
+        lines('def word_counts(words):', '    counts = {}', '    for w in words:', '        counts[w] += 1', '    return counts'),
+        lines('def word_counts(words):', '    counts = {}', '    for w in words:', '        counts[w] = counts.get(w, 0) + 1', '    return counts'),
+        lines('def word_counts(words):', '    counts = {}', '    for w in words:', '        counts[w] = 1', '    return counts'),
+      ],
+      correct: 1,
+      tests: ['print(word_counts(["a", "b", "a"]))', 'print(word_counts([]))'],
+      ref: 'def word_counts(words):\n    from collections import Counter\n    return dict(Counter(words))',
+      whyWrong: ['counts[w] += 1 fails the first time a word appears, because the key isn\'t there yet (KeyError).', null, 'Sets each count to 1, forgetting every earlier time the word was seen.'],
+      moral: 'Test with a word that appears twice, and think about the first time a key is seen.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'judge-to-int', concept: 'judge', type: 'pick', level: 2,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for to_int(text): the whole number in text, or None if it isn\'t one. Which one is correct?',
+      candidates: [
+        lines('def to_int(text):', '    if text.isdigit():', '        return int(text)', '    return None'),
+        lines('def to_int(text):', '    try:', '        return int(float(text))', '    except ValueError:', '        return None'),
+        lines('def to_int(text):', '    try:', '        return int(text)', '    except ValueError:', '        return None'),
+      ],
+      correct: 2,
+      tests: ['print(to_int("42"))', 'print(to_int("-5"))', 'print(to_int("3.5"))', 'print(to_int("abc"))'],
+      ref: 'def to_int(text):\n    text = text.strip()\n    sign = -1 if text.startswith("-") else 1\n    digits = text.lstrip("-")\n    return sign * int(digits) if digits.isdigit() else None',
+      whyWrong: ['isdigit() is False for "-5", so negative numbers come back as None.', 'float() accepts "3.5", so it returns 3 for text that isn\'t a whole number.', null],
+      moral: 'Try a negative number and a decimal: they are where "is it a number?" checks go wrong.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'judge-merge-scores', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for merge(a, b): one dictionary with each player\'s points from both rounds added up. Which one is correct?',
+      candidates: [
+        lines('def merge(a, b):', '    return {**a, **b}'),
+        lines('def merge(a, b):', '    return {k: a[k] + b[k] for k in a if k in b}'),
+        lines('def merge(a, b):', '    total = dict(a)', '    for k, v in b.items():', '        total[k] = total.get(k, 0) + v', '    return total'),
+      ],
+      correct: 2,
+      tests: ['print(merge({"Ana": 3, "Ben": 2}, {"Ben": 4, "Chen": 1}))'],
+      ref: 'def merge(a, b):\n    out = {}\n    for d in (a, b):\n        for k in d:\n            out[k] = out.get(k, 0) + d[k]\n    return out',
+      whyWrong: ['{**a, **b} keeps b\'s value for a shared key instead of adding: Ben gets 4, not 6.', 'Keeps only players in both rounds, so Ana and Chen disappear.', null],
+      moral: 'Test keys in one dictionary only, as well as keys in both.',
+      _r: r,
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'judge-invert', concept: 'judge', type: 'pick', level: 3,
+  make(r) {
+    return {
+      title: 'Three AI suggestions for invert(phone): turn {name: extension} into {extension: name}. Which one is correct?',
+      candidates: [
+        lines('def invert(phone):', '    return {v: k for k, v in phone.items()}'),
+        lines('def invert(phone):', '    return {k: v for k, v in phone.items()}'),
+        lines('def invert(phone):', '    return dict(zip(phone, phone.values()))'),
+      ],
+      correct: 0,
+      tests: ['print(invert({"Ana": 101, "Ben": 102}))'],
+      ref: 'def invert(phone):\n    out = {}\n    for name in phone:\n        out[phone[name]] = name\n    return out',
+      whyWrong: [null, 'Copies the dictionary unchanged: names are still the keys.', 'zip pairs each name with its extension, the same way round as before.'],
+      moral: 'Check which side became the key.',
+      _r: r,
+    };
+  },
+});
+
+// ---- Sunday capstones (edition 6)
+
+add({
+  edition: 6,
+  key: 'cap-dict-top', concept: 'capstone', concepts: ['dicts', 'loops', 'conditionals', 'functions'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const people = r.shuffle(PEOPLE).slice(0, 3).sort();
+    const scores = [r.int(80, 95), r.int(60, 79), r.int(40, 59)];
+    const d = `{${people.map((p, i) => `"${p}": ${scores[i]}`).join(', ')}}`;
+    return {
+      title: 'top should return the name with the highest score. Tap the line with the bug.',
+      lines: ['def top(scores):', '    best = None', '    for name in scores:', '        if best is None or name > best:', '            best = name', '    return best', '', `print(top(${d}))`],
+      bugLine: 3, fix: '        if best is None or scores[name] > scores[best]:', symptomLine: 7,
+      explain: ({ buggy, fixed }) => `name > best compares the names alphabetically, not their scores, so it returns the last name in the alphabet: ${buggy} instead of ${fixed}.`,
+      moral: 'With a dictionary, be sure you are comparing values, not keys.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'cap-ask-number', concept: 'capstone', concepts: ['files', 'loops', 'functions', 'variables'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const bad = r.pick(['abc', 'ten', '4.5']);
+    const n = r.int(3, 9);
+    return {
+      title: 'ask_number should keep asking until the user types a whole number. Tap the line with the bug.',
+      lines: [typed(bad, n), 'def ask_number():', '    while True:', '        text = input()', '        try:', '            return int(text)', '        except ValueError:', '            return 0', '', 'print(ask_number() * 2)'],
+      stdin: `${bad}\n${n}\n`,
+      bugLine: 7, fix: '            print("try again")', symptomLine: 9,
+      explain: ({ buggy }) => `return 0 leaves the function on the first bad entry, so the loop never asks again and it prints ${buggy}. Printing a message instead lets the loop go round, say "try again" and read ${n}, so it prints ${n * 2}.`,
+      moral: 'To retry, stay in the loop: a return in except gives up.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'cap-file-average', concept: 'capstone', concepts: ['files', 'loops', 'functions', 'variables'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const nums = [r.int(10, 30), r.int(31, 60), r.int(61, 87)];
+    nums[2] += (3 - ((nums[0] + nums[1] + nums[2]) % 3)) % 3; // a whole-number average
+    const text = nums.map((n) => `${n}\n`).join('');
+    const pre = fileComment('temps.txt', text);
+    return {
+      title: 'average should return the average of the numbers in the file. Tap the line with the bug.',
+      lines: [...pre, 'def average(path):', '    total = 0', '    count = 0', '    with open(path) as f:', '        for line in f:', '            total += int(line)', '            count = 1', '    return total / count', '', 'print(average("temps.txt"))'],
+      files: { 'temps.txt': text },
+      bugLine: pre.length + 6, fix: '            count += 1', symptomLine: pre.length + 9,
+      explain: ({ buggy, fixed }) => `count = 1 sets the count instead of adding to it, so the total is divided by 1: ${buggy} instead of ${fixed}.`,
+      moral: 'A count adds one each time; setting it forgets the earlier ones.',
+    };
+  },
+});
+
+add({
+  edition: 6,
+  key: 'cap-parse-scores', concept: 'capstone', concepts: ['files', 'dicts', 'loops', 'lists'], type: 'bug', level: 3, capstone: true,
+  make(r) {
+    const people = r.shuffle(PEOPLE).slice(0, 3);
+    const scores = people.map(() => r.int(50, 99));
+    const text = people.map((p, i) => `${p},${scores[i]}\n`).join('');
+    const pre = fileComment('scores.txt', text);
+    return {
+      title: 'This should read name,score lines into a dictionary and print the total of all scores. Tap the line with the bug.',
+      lines: [...pre, 'scores = {}', 'with open("scores.txt") as f:', '    for line in f:', '        name, score = line.strip().split(",")', '        scores[name] = score', 'print(sum(scores.values()))'],
+      files: { 'scores.txt': text },
+      bugLine: pre.length + 4, fix: '        scores[name] = int(score)', symptomLine: pre.length + 5,
+      explain: ({ buggy, fixed }) => `The scores are stored as the text read from the file, and sum() can't add text: ${buggy}. Converting with int() when storing gives ${fixed}.`,
+      moral: 'Convert data when you read it in, so everything later gets numbers.',
+    };
+  },
+});
+
 module.exports = { TEMPLATES: T, NAMES, ITEMS, PEOPLE, show };

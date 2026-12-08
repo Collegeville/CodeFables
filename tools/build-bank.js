@@ -89,6 +89,15 @@ const WEEKS_5 = [
   { edition: 5, theme: ['lists', 'conditionals'], judge: 'judge-min-index', capstone: 'cap-word-counts' },
   { edition: 5, theme: ['functions', 'loops', 'lists'], judge: 'judge-is-sorted', capstone: 'cap-checkout' },
 ];
+// Edition 6, "Beyond lists" (2026-12-08): the CS1 topics the first five editions missed, found
+// by mapping a typical CS1 course onto the bank. Two new concepts (dicts; files and errors), plus
+// typed input under variables and string methods under lists. Four weeks after edition 5's.
+const WEEKS_6 = [
+  { edition: 6, theme: ['dicts', 'lists'], judge: 'judge-word-freq', capstone: 'cap-dict-top' },
+  { edition: 6, theme: ['files', 'variables'], judge: 'judge-to-int', capstone: 'cap-ask-number' },
+  { edition: 6, theme: ['dicts', 'files'], judge: 'judge-merge-scores', capstone: 'cap-file-average' },
+  { edition: 6, theme: ['lists', 'dicts', 'files'], judge: 'judge-invert', capstone: 'cap-parse-scores' },
+];
 const REPEAT_AFTER_WEEKS = 4;
 const UNLIMITED = { variables: 11, conditionals: 11, loops: 12, functions: 11, lists: 12 };
 const UNLIMITED_EXTRA = ['judge-average', 'judge-second-largest', 'cap-judge-median'];
@@ -98,6 +107,10 @@ const UNLIMITED_2 = { variables: 5, conditionals: 5, loops: 6, functions: 6, lis
 const UNLIMITED_4 = { variables: 2, conditionals: 2, loops: 3, functions: 2, lists: 2 };
 // Edition 5 Unlimited puzzles, appended after edition 4's.
 const UNLIMITED_5 = { variables: 2, conditionals: 2, loops: 3, functions: 2, lists: 2 };
+// Edition 6 Unlimited puzzles, appended after edition 5's: generous, so a course set can draw on
+// them whatever the daily date. The four new judge tasks are added too.
+const UNLIMITED_6 = { variables: 4, lists: 5, dicts: 8, files: 10 };
+const UNLIMITED_6_EXTRA = ['judge-word-freq', 'judge-to-int', 'judge-merge-scores', 'judge-invert'];
 
 const byKey = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 const ofConcept = (c, edition = 1) => TEMPLATES.filter((t) => t.concept === c && (t.edition ?? 1) <= edition);
@@ -113,14 +126,16 @@ function draw(template, label, attempt) {
 function jobsFor(d) {
   const { spec, label } = d;
   const t = d.template.type;
-  if (t === 'trace') return [{ key: `${label}:code`, code: spec.code }, ...spec.mutants.map((m, i) => ({ key: `${label}:m${i}`, code: m }))];
+  // Edition 6: typed input and small files, shown to the player in the code's comments.
+  const env = { ...(spec.stdin != null && { stdin: spec.stdin }), ...(spec.files && { files: spec.files }) };
+  if (t === 'trace') return [{ key: `${label}:code`, code: spec.code, ...env }, ...spec.mutants.map((m, i) => ({ key: `${label}:m${i}`, code: m, ...env }))];
   if (t === 'bug') {
     const fixed = spec.fixedLines ?? spec.lines.map((l, i) => (i === spec.bugLine ? spec.fix : l));
     d.fixed = fixed;
-    return [{ key: `${label}:buggy`, code: spec.lines.join('\n') }, { key: `${label}:fixed`, code: fixed.join('\n') }];
+    return [{ key: `${label}:buggy`, code: spec.lines.join('\n'), ...env }, { key: `${label}:fixed`, code: fixed.join('\n'), ...env }];
   }
   const tests = spec.tests.join('\n');
-  return [{ key: `${label}:ref`, code: `${spec.ref}\n${tests}` }, ...spec.candidates.map((c, i) => ({ key: `${label}:c${i}`, code: `${c}\n${tests}` }))];
+  return [{ key: `${label}:ref`, code: `${spec.ref}\n${tests}`, ...env }, ...spec.candidates.map((c, i) => ({ key: `${label}:c${i}`, code: `${c}\n${tests}`, ...env }))];
 }
 
 // Turn a spec plus its run results into a bank puzzle, or return the reason it fails.
@@ -298,7 +313,7 @@ function build() {
     return { ...c, concept: c.concept === 'capstone' ? 'mixed' : c.concept };
   });
   // Unlimited order: by concept, then easiest first, so "next" climbs gently.
-  const conceptOrder = ['variables', 'conditionals', 'loops', 'functions', 'lists', 'judge', 'mixed'];
+  const conceptOrder = ['variables', 'conditionals', 'loops', 'functions', 'lists', 'dicts', 'files', 'judge', 'mixed'];
   const byConcept = (a, b) => conceptOrder.indexOf(a.concept) - conceptOrder.indexOf(b.concept) || a.level - b.level || a.difficulty - b.difficulty;
   unlimited.sort(byConcept);
   // Edition 2, sorted the same way among themselves and appended after the first edition.
@@ -332,12 +347,22 @@ function build() {
   }
   unlimited.push(...realize(slots5).map((p) => clean(p, false)).sort(byConcept));
 
+  // Edition 6: four more weeks after edition 5's, and Unlimited puzzles after edition 5's.
+  WEEKS_6.forEach((week, i) => addWeek(week, WEEKS.length + FOLLOWUPS.weeks + WEEKS_4.length + WEEKS_5.length + i));
+  const slots6 = [];
+  for (const [concept, count] of Object.entries(UNLIMITED_6)) {
+    const templates = onlyEdition(concept, 6);
+    for (let k = 0; k < count; k++) slots6.push({ template: templates[k % templates.length].key, label: `u6-${concept}-${k}` });
+  }
+  UNLIMITED_6_EXTRA.forEach((key) => slots6.push({ template: key, label: `u6-${key}` }));
+  unlimited.push(...realize(slots6).map((p) => clean(p, false)).sort(byConcept));
+
   const number = (list, prefix) => Fables.assignSerials(list).map((p) => {
     const id = `${prefix}-${String(p.serial).padStart(4, '0')}`;
     return { id, ...p, ...(p.parts && { parts: p.parts.map((q, k) => ({ id: `${id}${'abc'[k]}`, ...q })) }) };
   });
   const bank = {
-    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v5', firstDay: FIRST_MONDAY,
+    game: 'CodeFables', seed: SEED, generator: 'build-bank.js v6', firstDay: FIRST_MONDAY,
     daily: number(daily, 'cf-d'), unlimited: number(unlimited, 'cf-u'),
   };
   // Puzzle versions: compared with the bank being replaced, a puzzle whose content changed goes up one.

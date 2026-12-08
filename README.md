@@ -12,11 +12,11 @@ A daily puzzle for reading and judging code. The player never writes code: they 
 | Spot the bug | Taps the line with the planted bug. Afterwards the fix and the real outputs are shown. A tap one line away shows as yellow in the shared grid. |
 | Judge the AI | Reads three implementations of one small task and taps the correct one. Afterwards the explanation says what is wrong with each of the others. |
 
-Every puzzle covers one of six concepts (variables, conditionals, loops, functions, lists and strings, judge the AI) and ends with a one-line moral. Players get two tries.
+Every puzzle covers one of eight concepts (variables, conditionals, loops, functions, lists and strings, dictionaries, files and errors, judge the AI) and ends with a one-line moral. Players get two tries.
 
 ## Preview
 
-In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the bank covers 2026-11-23 through 2027-04-25.
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-11-25` to the end of the address to play another day; the bank covers 2026-11-23 through 2027-05-23.
 
 ## How the puzzles are made and checked
 
@@ -30,6 +30,7 @@ Puzzles come from templates in `tools/templates.js`, each a small piece of Pytho
 - **Edition 3** (`tools/followups.js`) adds two weeks of Judge the AI with a follow-up, and 12 Unlimited ones. Each task has one correct version, two wrong ones and four calls; every version is run on every call, and each wrong one must differ on exactly one. `test/fixtures/bank-v2.json` pins everything before it.
 - **Edition 4** (`WEEKS_4` in `tools/build-bank.js`) adds 19 templates (11 themed, four judge tasks, four capstones) and four weeks after the follow-up weeks, through 2027-03-28, plus 11 Unlimited puzzles. The new weeks use the new templates first. `test/fixtures/bank-v3.json` pins everything before it.
 - **Edition 5** (`WEEKS_5`) adds 19 templates (11 themed, four judge tasks, four capstones) and four weeks after edition 4's, through 2027-04-25, plus 11 Unlimited puzzles. Themes: decimal sums and ==, rounding halves to even, one-line if, "not both" against "neither", enumerate counting from 0, continue, changing a for loop's variable, defaults fixed at def, a function changing a list it is passed, pop, and repeated rows sharing one list. `test/fixtures/bank-v4.json` pins everything before it.
+- **Edition 6, "Beyond lists"** (`WEEKS_6`) adds the CS1 topics the first five editions missed, found by mapping a typical CS1 course onto the bank: 31 templates and four weeks after edition 5's, through 2027-05-23, plus 31 Unlimited puzzles. Two new concepts, **dictionaries** (`get` with a default, overwriting a key, looping over keys, `in` checks keys, changing a dict while looping) and **files and errors** (`try`/`except` paths, `finally`, returning a real-looking value on failure, the `\n` on each line read, splitting a file's text, converting what you read), plus **typed input** under variables (`input()` returns text, `int()` cuts off fractions) and **string methods** under lists and strings (methods return a new string, `find` against `in`, `replace` with a count, `join` needs text, `split` keeps spaces). A puzzle can give what the user types (`stdin`) and small files (`files`); `tools/runner.py` feeds and writes them, and the code's comments show them to the player, so these answers are run like every other. `test/fixtures/bank-v5.json` pins everything before it.
 
 To add puzzles: add templates with the next `edition` number, add a new block of weeks after the last one (like `WEEKS_4`), and Unlimited slots to a new block appended after the last, rebuild, and pin the old bank in a new fixture. Earlier weeks draw only on their own edition's templates, so they stay identical.
 
