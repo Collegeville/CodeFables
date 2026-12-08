@@ -20,8 +20,8 @@ test('the committed bank is exactly what the builder makes', () => {
 
 test('the bank passes the core checks: IDs, serials, Sunday capstones, the weekly climb', () => {
   assert.deepEqual(Fables.validateBank(committed), { ok: true, errors: [] });
-  assert.equal(committed.daily.length, 154); // 22 weeks, 2026-11-23 to 2027-04-25
-  assert.equal(committed.unlimited.length, 124);
+  assert.equal(committed.daily.length, 182); // 26 weeks, 2026-11-23 to 2027-05-23
+  assert.equal(committed.unlimited.length, 155);
 });
 
 // The first edition is published: players have records, streaks and links against it. Extending
@@ -39,6 +39,23 @@ test('extending the bank never changes a puzzle that already exists', () => {
   const v4 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v4.json'), 'utf8'));
   assert.deepEqual(unversioned(committed.daily.slice(0, v4.daily.length)), v4.daily);
   assert.deepEqual(unversioned(committed.unlimited.slice(0, v4.unlimited.length)), v4.unlimited);
+  const v5 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v5.json'), 'utf8'));
+  assert.deepEqual(unversioned(committed.daily.slice(0, v5.daily.length)), v5.daily);
+  assert.deepEqual(unversioned(committed.unlimited.slice(0, v5.unlimited.length)), v5.unlimited);
+});
+
+// Edition 6 ("Beyond lists") adds typed input and files. Their answers are run for real: the runner
+// feeds the typed lines and writes the files, and the code's comments show both to the player.
+test('edition 6 covers dictionaries, files and errors, and shows any input or file it uses', () => {
+  const all = [...committed.daily.flatMap((d) => d.parts ?? [d]), ...committed.unlimited];
+  const concepts = new Set(all.map((p) => p.concept));
+  for (const c of ['dicts', 'files']) assert.ok(concepts.has(c), c);
+  for (const p of all) {
+    const text = p.code ?? (p.lines ?? []).join('\n');
+    if (/\binput\(/.test(text)) assert.match(text, /^# The user types: /m, `${p.id} reads input but doesn't show it`);
+    const opened = [...text.matchAll(/open\("([^"]+)"\)/g)].map((m) => m[1]);
+    for (const name of opened) assert.ok(text.includes(`# ${name} contains:`), `${p.id} opens ${name} but doesn't show it`);
+  }
 });
 
 test('a follow-up day judges three versions, then shows what is wrong with one', () => {

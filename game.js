@@ -102,6 +102,8 @@
         loops: 'Loops',
         functions: 'Functions',
         lists: 'Lists and strings',
+        dicts: 'Dictionaries',
+        files: 'Files and errors',
         judge: 'Judge the AI',
         mixed: 'Mixed',
       },
